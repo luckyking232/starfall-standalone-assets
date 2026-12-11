@@ -1,4 +1,5 @@
 * binary
+* -filter
 .gitattributes text eol=lf diff merge
 .gitignore text eol=lf diff merge
 README.md text eol=lf diff merge

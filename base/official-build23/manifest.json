@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "name": "mumu-official-2.0.0-build23.apk",
+  "size": 1703386193,
+  "sha256": "ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad",
+  "chunkSize": 52428800,
+  "parts": [
+    {
+      "path": "part-00000.bin",
+      "size": 52428800,
+      "sha256": "db67f954b4956efd7df67c0a28c96472bab0f89a7887d4a04c819253b194cc21"
+    },
+    {
+      "path": "part-00001.bin",
+      "size": 52428800,
+      "sha256": "2adbb8e48789e63048be83986f9ec02df24dc05987fc260434f11482ee5a8462"
+    },
+    {
+      "path": "part-00002.bin",
+      "size": 52428800,
+      "sha256": "942bd32121065cc80b2c6d9392da15d542983a194141f4ba7e9a214051f2168d"
+    },
+    {
+      "path": "part-00003.bin",
+      "size": 52428800,
+      "sha256": "5276f4f94a4c5a21b630f2c708c406266182e48f81e4e63f6adb4a71846e0fba"
+    },
+    {
+      "path": "part-00004.bin",
+      "size": 52428800,
+      "sha256": "9322320221345d3413c7c5b8885aa93b7540fa0e25ba984309ea87c095d2128e"
+    },
+    {
+      "path": "part-00005.bin",
+      "size": 52428800,
+      "sha256": "b43b06ae6825cc69aa3ba4e89846bc12377701619ac6cb47cecfaa65ef394d80"
+    },
+    {
+      "path": "part-00006.bin",
+      "size": 52428800,
+      "sha256": "317ead0d74246588a2d0317e71dd850c6fb97405420ecc545d88678c33118fc5"
+    },
+    {
+      "path": "part-00007.bin",
+      "size": 52428800,
+      "sha256": "1a00c72f6f15ff54bdc927bd246dee1eb4f480d5a9273324707dfc1240660166"
+    },
+    {
+      "path": "part-00008.bin",
+      "size": 52428800,
+      "sha256": "371a8303150216dc5834f8599c6babc1cf5d7110bd1a84768f5e26df2705161c"
+    },
+    {
+      "path": "part-00009.bin",
+      "size": 52428800,
+      "sha256": "af2d00bb8f9706c323bd87ff46ee1adbf925e6325561994ec032d1e019aea8c9"
+    },
+    {
+      "path": "part-00010.bin",
+      "size": 52428800,
+      "sha256": "b131289ae091ec7bd672f3a199fe893db5966e30570d13b886dff8e6dd27563e"
+    },
+    {
+      "path": "part-00011.bin",
+      "size": 52428800,
+      "sha256": "f6ad5095a4c8a96563df76079fc04b9a79af65c1375316cbdd11ff18ea194b0a"
+    },
+    {
+      "path": "part-00012.bin",
+      "size": 52428800,
+      "sha256": "23285550f974637619d1355f6f9325f80157616ea8b771d6bffa2c83bb102b7b"
+    },
+    {
+      "path": "part-00013.bin",
+      "size": 52428800,
+      "sha256": "eacf30e85d9f18711a5e0f22dcf0315fffef540d5398c90edff693cf6238c962"
+    },
+    {
+      "path": "part-00014.bin",
+      "size": 52428800,
+      "sha256": "141dd177ef26a40c27c1ba00206982d1d8808e20e6fdda65ee68a41d12fdb429"
+    },
+    {
+      "path": "part-00015.bin",
+      "size": 52428800,
+      "sha256": "2daf4500a2ae8ee09754b38a17a35c6a6535e1774e3877217e525879a2efbaf3"
+    },
+    {
+      "path": "part-00016.bin",
+      "size": 52428800,
+      "sha256": "fcf59f8ee9f1ae18eb3bf9fbda55b50e79493efaa737d7c8a4cee747e65f11b1"
+    },
+    {
+      "path": "part-00017.bin",
+      "size": 52428800,
+      "sha256": "7f65699f112e75ce49e788a2a8fd2620062e615616e2547369742a20a46f1852"
+    },
+    {
+      "path": "part-00018.bin",
+      "size": 52428800,
+      "sha256": "0440b75ebf2e6ae70d00f65e9284ce4a023e323e94663f2890abcda07d0b50a1"
+    },
+    {
+      "path": "part-00019.bin",
+      "size": 52428800,
+      "sha256": "d3295548d9311317e8286eb5c4eb6837b2c9960dff7455ed34f6c9a7939a7758"
+    },
+    {
+      "path": "part-00020.bin",
+      "size": 52428800,
+      "sha256": "59f37c7176df33fdc74821fb544cb7dddbb416c4c363854a3d344093d38c9772"
+    },
+    {
+      "path": "part-00021.bin",
+      "size": 52428800,
+      "sha256": "c99e41076b0199f3d13990fa4ed53c50bbf8b5a4f37158329189d9bcbbee1def"
+    },
+    {
+      "path": "part-00022.bin",
+      "size": 52428800,
+      "sha256": "dbeca00cb68a3860f2d4429c8ed7b6a95bdbdabaa8f85470cae4795d2180567d"
+    },
+    {
+      "path": "part-00023.bin",
+      "size": 52428800,
+      "sha256": "54825a5bdd4287376b983941ef7d7f5f332047000ad12b1c560db97ce61aaef8"
+    },
+    {
+      "path": "part-00024.bin",
+      "size": 52428800,
+      "sha256": "39b173edf46c295273ac7a54cbad45f7ad577363745ea88a7c95c034e7b41a6f"
+    },
+    {
+      "path": "part-00025.bin",
+      "size": 52428800,
+      "sha256": "826dd0f8ec0e9e0352928f93627176bfb8c6e154f7c7fceaf41a0fbc3215e073"
+    },
+    {
+      "path": "part-00026.bin",
+      "size": 52428800,
+      "sha256": "7e7eac2370b48134c1db9c7bf854b55dc57244ac654b3658f75950eb282f560a"
+    },
+    {
+      "path": "part-00027.bin",
+      "size": 52428800,
+      "sha256": "8eecbbfc1d1814b55d7d520652d1fad6f371afdd65fe48d172da98f31869d79d"
+    },
+    {
+      "path": "part-00028.bin",
+      "size": 52428800,
+      "sha256": "6231a21085896554afe54e7ca17543f64d9e95cb161f71d3aa2070725df6e637"
+    },
+    {
+      "path": "part-00029.bin",
+      "size": 52428800,
+      "sha256": "d0b79794c502e34306729cfdb192bd88d0820173b081d5a52f0cbdf4a87437d6"
+    },
+    {
+      "path": "part-00030.bin",
+      "size": 52428800,
+      "sha256": "a3d7d0fe58a6faa5070d972875de721df4a30f9c523ee183d674828ad7be6f5a"
+    },
+    {
+      "path": "part-00031.bin",
+      "size": 52428800,
+      "sha256": "bbb3b60e6bc2008d633fcb64ff0326384a28f0990232ebe95c7bc9ca59a777de"
+    },
+    {
+      "path": "part-00032.bin",
+      "size": 25664593,
+      "sha256": "046a591d95229473a7fae2bf04ad4aba2964d7a5c54655116f5968f157634bcd"
+    }
+  ]
+}
