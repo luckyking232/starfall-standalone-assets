@@ -1,0 +1,8 @@
+* binary
+.gitattributes text eol=lf diff merge
+.gitignore text eol=lf diff merge
+README.md text eol=lf diff merge
+NOTICE text eol=lf diff merge
+inventory.json text eol=lf diff merge
+base/**/manifest.json text eol=lf diff merge
+frozen/staging-manifest.json text eol=lf diff merge
