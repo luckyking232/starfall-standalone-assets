@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+    <title>delivery</title>
+    <link rel="stylesheet" href="../css/style.css" />
+	<link rel="stylesheet" href="../css/style_pc.css?3" />
+	<script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body  ondragstart="return false">
+    <div class="bg"></div>
+    <div class="container">
+        <div class="SDKwait-box payBox">
+            <!-- <a class="openurl" data-url="#" href="#">Tap to open the top up page. After the top up, you will be able to buy in-game purchase.</a> -->
+			<h2 class="sk-product-des">
+				<div class="sk-three-bounce">
+					<div class="sk-child sk-bounce1"></div>
+					<div class="sk-child sk-bounce2"></div>
+					<div class="sk-child sk-bounce3"></div>
+			    </div>
+		    </h2>
+			<h3 class="sk-product-price">
+				<div class="sk-three-bounce">
+					<div class="sk-child sk-bounce1"></div>
+					<div class="sk-child sk-bounce2"></div>
+					<div class="sk-child sk-bounce3"></div>
+				</div>
+			</h3>
+			<!-- <p>销售税将在付款时进行结算</p> -->
+			<p>&nbsp;</p>
+			<a href="#" class="payBoxBtn openurl disabled-link" data-url="#"><span lang="en"
+					data-lang-token="WEBPAYTEXT1">WEBPAYTEXT1</span></a>
+        </div>
+		<!-- 收款提示窗 -->
+		<div class="login-box promptBox" style="display:none">
+			<a href="javascript:notifyTransaction();" class="iconfont icon-return"><img src="../../html/images/icon-return.png"></a>
+			<p><span lang="en" data-lang-token="WEBPAYTEXT2">WEBPAYTEXT2</span></p>
+            <!-- <p>完成支付后点击下方按钮以完成入账</p> -->
+			<a href="javascript:notifyTransaction();" class="promptBtn"><span lang="en" data-lang-token="WEBPAYTEXT3">WEBPAYTEXT3</span></a>
+			<!-- <a href="javascript:notifyTransaction();" class="promptBtn">通知 HAOPLAY 收款</a> -->
+			<!-- <a href="#" class="promptHelp">我需要帮助？</a> -->
+			<a href="#" class="promptHelp"><span lang="en" data-lang-token="WEBPAYTEXT4">WEBPAYTEXT4</span></a>
+		</div>
+
+    </div>
+
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+	document.body.addEventListener('touchstart', function () { });
+	let auto_notify = false;
+
+	window.onclose = function()
+	{
+		console.log('onclose');
+		if(auto_notify) {
+			notifyTransaction();
+		}
+	}	
+	
+    function PnSDKEntrance(delivery) {
+		// console.log('PnSDKEntrance', JSON.stringify(delivery));
+		g_uuid = PnSDKCommon.uuid();
+		global_delivery = delivery;
+		global_delivery.paytype = 'googlepc';
+		global_delivery.access_token = PnSDKCommon.GetQueryString('access_token');
+
+		// console.log('delivery', global_delivery);
+
+		PnSDK.reqOrder(delivery, '').then(data => {
+			global_delivery.orderid = data.orderid;
+			global_delivery.url = data.url;
+
+			setTimeout(() => {
+				$(".openurl").data('url', data.url);
+				$('.openurl').removeClass('disabled-link');
+			}, 1000);
+			// $(".openurl").
+		});
+
+		Promise.all([PnSDK.get("jwt", "", true)]).then(data => {
+			g_jwt = data[0];
+
+			$('.SDKwait-box').show();
+		});
+
+		loadProduct();
+    }
+
+	function displayProduct(products) {
+		products.forEach(product => {
+			if(product.productid == global_delivery.product) {
+				$('.sk-product-des').html(product.des);
+				$('.sk-product-price').html(product.display_amount);
+			}
+		});
+	}
+
+	function loadProduct() {
+		PnSDK.get('privateProducts', '', false).then(cache => {
+			if(cache) {
+				displayProduct(cache.data);
+				return;
+			}
+				
+			PnSDK.queryProducts([global_delivery.productid]).then(data => {
+				if(!data.code) {
+					PnSDK.save('privateProducts', data, false);
+					displayProduct(data.data);
+					return;
+				}
+
+				setTimeout(() => {
+					loadProduct();
+				}, 10000);
+			}).catch(error => {
+				console.error(error);
+				setTimeout(() => {
+					loadProduct();
+				}, 10000);
+			});				
+		});
+	}
+
+	function notifyTransaction() {
+		auto_notify = false;
+		PnSDK.reqSubmit(global_delivery.orderid, '', '', global_delivery.paytype, '', 0).then(() => {
+			if(window.CloseSDKWindow) {
+				console.log('CloseSDKWindow');
+				window.top.CloseSDKWindow();
+			}
+
+			PnSDK.params().then(params => {
+				if(params['appid'] == '2060102') {
+					PnSDK.notify('PnSDKPaymentNotification2060');
+				}
+				PnSDK.close();
+			});
+		}).catch(error => {
+			console.error(error);
+			PnSDK.params().then(params => {
+				if(params['appid'] == '2060102') {
+					PnSDK.notify('PnSDKPaymentNotification2060');
+				}
+				PnSDK.close();
+			});
+		})
+	}
+
+	$(".openurl").click(() => {
+		$('.promptBox').show();
+		$('.SDKwait-box').hide();
+
+		let url = $(".openurl").data('url');
+		 window.windowRef = window.open(url, '_BLANK');
+
+		 auto_notify = true;
+		 setInterval(() => {
+			PnSDK.reqSubmit(global_delivery.orderid, '', '', global_delivery.paytype, '', 0);
+		 }, 3000);
+	});
+
+	$(".promptHelp").click(() => {
+		// PnSDK.open('http://p4.local.com/static/assets/html/pages/navigate.html' + PnSDKConnector.env.version, 302, {target: 'bugReport'});	
+		PnSDK.open(PnSDKConnector.env.assetURL + 'html/pages/navigate.html' + PnSDKConnector.env.version, 302, {target: 'bugReport'});	
+	});
+</script>
+
+</html>

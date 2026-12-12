@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+	<title>qrcode_delivery</title>
+	<link rel="stylesheet" href="../css/style.css" />
+	<link rel="stylesheet" href="../css/jquery-confirm.min.css" />
+
+	<script src="../../js/PnSDK-Internal.js?7"></script>
+	<script src="../js/jquery-confirm.min.js"></script>
+	<script src="../js/qrcode.min.js"></script>
+
+	<script type="text/javascript">
+		let global_local_config = null;
+		let global_config = null;
+		let global_delivery = null;
+		let auto_close_timer = null;
+		let g_current_action = '';
+		let g_jwt = null;
+		let g_uuid = '';
+		let g_params = null;
+		
+		PnSDKConnector.loadScripts();
+	</script>
+</head>
+
+<body class="unselectable" ondragstart="return false">
+	<div class="bg"></div>
+	<div class="container">
+		<div class="content">
+			<div class="dialog dialog--open">
+			  <div class="dialog__content WeChatPay-tisp">
+				<h2>提示</h2>
+				<p>请安装最新版微信APP后使用微信支付</p>
+				<div class="button-box">
+				  <button class="cancel close_all">取消</button>
+				  <!-- <button class="sure">确定</button> -->
+				</div>
+			</div><!-- end dialog__content -->
+				<!-- WeChatPay -->
+				<div class="dialog__content WeChatPay-box">
+						<a href="javascript:;" class="close close_all"></a>
+						<ul class="WeChatPay">
+							<li>订单编号：<span class="order-number"></span></li>
+							<li>订单金额：<span class="order-amount">￥0.00</span></li>
+						</ul>
+						<div class="WeChatPayTitle">
+							<img src="../images/WeChatPay.png">
+						</div>
+						<div class="WeChatPayQrcode" id="WeChatPayQrcode">
+							
+						</div>
+						<div class="WeChatPayTisp">
+							<img src="../images/WeChatPayTisp.png">
+						</div>
+				</div>
+			</div>
+			<!-- end content -->
+		  </div>
+		<!--end container-->
+
+	</div>
+
+</body>
+
+<script language="javascript">
+	function PnSDKEntrance(parameters) {
+		g_uuid = PnSDKCommon.uuid();
+
+		Promise.all([PnSDK.get("PrivateQRCodeDelivery", null, false), PnSDK.get("jwt", "", true)]).then(data => {
+			global_local_config = PnSDKCommon.global.local_config;
+			global_config = PnSDKCommon.global.config;
+			global_delivery = data[0];
+			g_jwt = data[1];
+			g_params = PnSDKCommon.global.params;
+		});
+	}
+
+    function beginAutoClose() {
+        auto_close_timer = setTimeout(() => { abnormailClose(""); }, 15 * 1000);
+    }
+
+    function endAutoClose() {
+        if(auto_close_timer) {
+            clearTimeout(auto_close_timer);
+            auto_close_timer = null;
+        }
+    }
+
+    function clickToClose() {
+        if (allow_exit) {
+            PnSDK.close();
+        }
+    }
+
+    function abnormailClose(msg, notify) {
+        if (msg) {
+            PnSDK.toast(String(msg));
+        }
+
+        setTimeout(() => { PnSDK.close(); }, 100);
+        PnSDK.wait("", 0);
+        PnSDK.notify("PnSDKPaymentNotification", notify);
+    }
+
+	$(document).ready(function () {
+		$(".close_all").click(
+			function(){
+				abnormailClose('');
+			}
+		);
+
+		$(".sure").click(
+			function(){
+				$(".WeChatPay-tisp").hide()
+
+				PnSDK.wait("MSG_WAITING_WITH_PAY", 60);
+
+				beginAutoClose();
+				global_delivery.trade_type = 'native';
+				PnSDK.reqOrder(global_delivery, '').then(data => {
+					PnSDK.wait("", 0);
+					push_trace({'delivery': JSON.stringify(global_delivery), 'response': data}, 'reqOrder');
+					endAutoClose();
+
+					if (data && data.orderid) {
+						$('.order-number').html(data.orderid);
+						$('.order-amount').html('￥' + (data.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 }));
+
+						new QRCode(document.getElementById("WeChatPayQrcode"), data.data.code_url);
+						$(".WeChatPay-box").show();
+
+						wait_response(data.orderid, 5);
+						return;
+					}
+
+					abnormailClose('');
+				}).catch(error => { 
+					push_trace({'error': String(error)}, 'reqOrder');
+					endAutoClose(); 
+
+					abnormailClose('');
+				});
+			}
+		)
+
+	});
+
+	function wait_response(orderid, seconds) {
+		setTimeout(() => {
+			PnImpl.reqCheckResule(orderid).then(data => {
+				if(data) {
+					if(data.code == 0) {
+						push_trace({'response': data}, 'payCheck');
+						abnormailClose('', {productid: global_delivery.product, nonce: global_delivery.nonce, orderid: orderid, transactionid: orderid});
+						return;
+					}
+				}
+
+				wait_response(orderid, seconds);
+			}).catch(error => {
+				push_trace({'error': String(error)}, 'payCheck');
+				endAutoClose(); 
+
+				abnormailClose('');
+			});
+		}, seconds * 1000);
+	}
+
+	function push_trace(data, action) {
+		if(!action && !data) {
+			return;
+		}
+		
+		if(action) {
+			g_current_action = action;
+		}
+
+		let jwtData = PnSDKCommon.parseJwt(g_jwt);
+		if (!jwtData.stg || jwtData.stg.indexOf('plog') == -1) {
+			return;
+		}
+
+		data['uuid'] = g_uuid;
+		data['action'] = g_current_action;
+		data['uid'] = jwtData['uid'];
+		data['appid'] = jwtData['appid'];
+		data['guid'] = jwtData['guid'];
+		data['product'] = global_delivery.product;
+		data['type'] = global_delivery.paytype;
+		data['l'] = g_params['l'];
+		data['bundleid'] = g_params['bundleid'];
+		data['hashkey'] = g_params['hashkey'];
+		data['vname'] = g_params['vname'];
+		data['vcode'] = g_params['vcode'];
+		data['os'] = g_params['os'];
+		data['dev'] = g_params['dev'];
+		data['sys'] = PnSDKConnector.platform;
+		data['sdkver'] = g_params['sdkver'];
+
+		let url = 'https://sls.17995api.com/payment/trace.php';
+		PnSDK.log(url, JSON.stringify(data));
+
+		try {
+			fetch(url, {
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/x-www-form-urlencoded',
+				},
+				method: "POST",
+				body: JSON.stringify(data),
+			}).then().catch(err => {
+				PnSDK.log("Trace Error ", err.toString());
+			});
+		} catch(err) {
+			PnSDK.log("Trace exception ", err.toString());
+		}           		
+	}
+</script>
+
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+  <title>toast</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body>
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+
+    function PnSDKEntrance(parameters) {
+        if(PnSDKConnector.platform == 'android') {
+            setTimeout(() => {
+                PnSDK.androidToast(window.lang.translate(parameters.msg, null));
+                PnSDK.close();
+            }, 100);
+            return;
+        }
+
+        //document.body.innerHTML = '<div class="tips-box" id="tips"><p>' + msg + '</p></div>';
+        $('body').append('<div class="tips-box" id="tips"><p lang=\'en\'>' + parameters.msg + '</p></div>');
+        setTimeout(function(){
+            document.getElementById("tips").className="tips-box tips-remove";
+            setTimeout(function(){
+                PnSDK.close();
+            }, 500);
+        },3000);
+    }
+
+</script>
+</html>

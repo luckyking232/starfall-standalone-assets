@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+	<title>wait</title>
+	<script src="../../js/PnSDK-Internal.js?7"></script>
+	<script src="https://accounts.google.com/gsi/client"></script>
+	<script type="text/javascript"
+		src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js"></script>
+	<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+	<script type="text/javascript" src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script>
+</head>
+
+<body style="color: transparent;" ondragstart="return false">
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+	var promise = null;
+
+	function PnSDKEntrance(parameters) {
+		console.log(parameters);
+		
+		promise = parameters;
+		if (parameters.data.provider == 'wechat') {
+			wx.config({
+				debug: PnSDKConnector.env.debug,
+				appId: PnSDKCommon.global.config.configs['wx_appid'],
+				timestamp: (new Date).getMilliseconds(), // 必填，生成签名的时间戳
+				nonceStr: PnSDKCommon.uuid(), // 必填，生成签名的随机串
+				signature: '',// 必填，签名
+				jsApiList: [] // 必填，需要使用的 JS 接口列表
+			});
+			reject('');
+			return;
+		}
+
+		if (parameters.data.provider == 'facebook') {
+			setTimeout(() => {
+				FB.init({
+					appId: PnSDKCommon.global.config.configs['facebook_appid'],
+					status: true,
+					xfbml: true,
+					version: 'v2.7'
+				});
+
+				FB.login(function (response) {
+					if (response.authResponse) {
+						console.log('Welcome!  Fetching your information.... ');
+						FB.api('/me', function (response) {
+							console.log('Good to see you, ', response);
+							resolve({ openid: response.id });
+						});
+					} else {
+						console.log('User cancelled login or did not fully authorize.');
+						reject('');
+					}
+				});
+			}, 500);
+			return;
+		}
+
+		if (parameters.data.provider == 'google') {
+			// console.log(PnSDKCommon.global);
+			// let google_client_id = PnSDKCommon.global.config.configs['google_client_id'];
+			// let google_client_id = PnSDKCommon.global.config['google_client_id'] || '622380691819-8uj9arsvp7im1n7gguen7l72cbo6tk8a.apps.googleusercontent.com';
+			let google_client_id = PnSDKCommon.global.config.configs['google_client_id'] || '622380691819-89faurvveicltbfmhla0iajl4ebd6l9g.apps.googleusercontent.com';
+			google.accounts.id.initialize({
+				client_id: google_client_id,
+				callback: handleCredentialResponse,
+				itp_support: true,
+			});
+				// allowed_parent_origin: ["https://*.17996cdn.net", "https://*.haoplay.com", "https://*.17996api.com", "https://*.17995api.com", "https://*.17996api.net", "https://*.17995api.net", "https://*.17996cdn.com"]
+
+			google.accounts.id.prompt((notification) => {
+				console.log('google.accounts.id.prompt', notification);
+				if (notification.isNotDisplayed()) {
+					reject(notification.getNotDisplayedReason());
+					return;
+				}
+
+				if (notification.isSkippedMoment()) {
+					reject(notification.getNotDisplayedReason());
+					return;
+				}
+
+				if (notification.isDismissedMoment()) {
+					reject('');
+					return;
+				}
+			});
+			return;
+		}
+
+		reject('');
+	};
+
+	function handleCredentialResponse(response) {
+		let jwtData = PnSDKCommon.parseJwt(response.credential);
+		// console.log('handleCredentialResponse', response, jwtData);
+
+		resolve({ openid: jwtData.sub, idtoken: response.credential });
+	}
+
+	function reject(error) {
+		PnSDKPromise.reject(promise, error);
+		PnSDK.close();
+	}
+
+	function resolve(result) {
+		PnSDKPromise.resolve(promise, result);
+		// console.log(host, $('#' + host)[0]);
+		PnSDK.close();
+	}
+
+</script>
+
+</html>

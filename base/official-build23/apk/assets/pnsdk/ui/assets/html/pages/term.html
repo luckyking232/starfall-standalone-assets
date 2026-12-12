@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>Privacy</title>
+    <script src="../../js/PnSDK-Internal.js?7"></script>
+    
+    <script type="text/javascript">
+        PnSDKConnector.loadScripts();
+
+        function agree(){
+            // let params = PnSDKCommon.global.params;
+
+            let term = PnSDKCommon.GetQueryString('t');
+
+            if (!term)
+            {
+                let params = PnSDKCommon.global.params;
+                term = params['term'];
+            }
+
+			if(!term) {
+				term = "__PREDEFINED_TERM__";
+			}
+            
+            PnSDK.save("term", term, true);
+            PnSDK.save('privateEXITFlag', false, true);
+            let n = PnSDKCommon.GetQueryString('n');
+            window.parent.postMessage({to: n, op: 'REP', pin: 'PnSDK-Promise', action: 'PnSDK-Term-Resolve'}, '*');
+            PnSDK.notify("PnSDKTermNotification", {agree: true});
+			
+            console.log('#' + n);
+            PnSDK.close();
+        };
+
+        function cancel(){
+			PnSDK.notify("PnSDKTermNotification", {agree: false});
+            PnSDK.close();
+        };
+
+        function open(type){
+            PnSDK.openService(type);
+        };
+
+        function PnSDKProceeBackNavigation() {
+			if($('.main').is(':visible') 	) {
+				cancel();
+				return;
+			}
+
+			PnSDK.backNavigation();
+		}
+
+        PnSDK.hideClose(true);
+    </script>
+    <style>  
+        .main .text{
+        text-align: center;
+            max-height: 30vh;
+            overflow: auto;
+            word-break: break-word;
+             white-space: pre-wrap;
+        } 
+        .main{
+            font-size: 0.8rem;
+        }
+        .termBtn li a:hover,
+        .termBtn li a:active {
+        background-color: #ddd;
+        color: #fb573b;
+        }
+    </style>
+</head>
+
+<body>
+<div class="bg"></div>
+<div class="container">
+    <div class="main"> 
+        <h2><label lang="en"data-lang-token="TERMS_TITTLE"></label></h2>
+        <p class="text alignL" style="text-align: center;"><label lang="en"data-lang-token="TERMS_BODY"></label></p>
+
+        <ul class="btnBox termBtn">
+            <li><a href="javascript:;" onclick="cancel()"><label lang="en"data-lang-token="DISAGREE"></label></a></li>
+            <li><a href="javascript:;" onclick="agree()"><label lang="en" data-lang-token="ACCEPT_AND_CONTINUE"></label></a></li>
+        </ul>
+    </div>
+
+
+</div>
+</body>
+
+
+<script language="javascript">
+    function PnSDKEntrance(parameters) {
+        PnSDK.save('privateEXITFlag', true, true);
+    }
+
+    if (window.SetWindowSize)
+    {
+        $(".main").css('width','85%');  
+        $(".bg").hide();; 
+    }
+
+
+</script>
+
+</html>

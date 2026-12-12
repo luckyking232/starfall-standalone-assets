@@ -1,0 +1,733 @@
+body, div, dl, dt, dd, ul, ol, li, h1, h2, h3, h4, h5, h6, pre, code, form, fieldset, legend, input, textarea, p, blockquote, th, td {
+  margin: 0;
+  padding: 0;
+}
+
+body{
+   -webkit-tap-highlight-color:transparent;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+fieldset, img {
+  border: 0;
+}
+
+address, caption, cite, code, dfn, em, strong, th, var {
+  font-style: normal;
+  font-weight: normal;
+}
+button{outline:none;}
+li {
+  list-style: none;
+}
+
+caption, th {
+  text-align: left;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-size: 100%;
+  font-weight: normal;
+}
+
+q:before, q:after {
+  content: '';
+}
+
+abbr, acronym {
+  border: 0;
+  font-variant: normal;
+}
+
+sup {
+  vertical-align: text-top;
+}
+
+sub {
+  vertical-align: text-bottom;
+}
+
+*, *:before, *:after {
+  -webkit-box-sizing: inherit;
+  -moz-box-sizing: inherit;
+  box-sizing: inherit;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+input, textarea, select {
+  *font-size: 100%;
+}
+
+legend {
+  color: #000;
+}
+
+i {
+  font-style: normal;
+}
+
+.unselectable {
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	-khtml-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+}
+
+a {
+  color: #fff;
+  text-decoration: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+a:active,button:active{
+  animation-name: zoom;
+  animation-duration: 0.2s;
+}
+
+html, body {
+  height: 100%;
+  font: 2.3vw Arial, "Lucida Grande", "Lucida Sans Unicode","Microsoft YaHei";
+}
+
+body {
+  color: #333;
+  max-width: 2048px;
+  margin: 0 auto;
+  overflow: hidden; 
+  background-color: rgb(0 0 0 / 25%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.container {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+  /*登录容器*/
+  .login-box {
+    margin: auto auto;
+    position: relative;
+    text-align: center;
+    padding: 1% 3% 2%;
+    width: 35%;
+    max-width: 480px;
+    z-index: 99;
+    background: rgba(249,250,253,0.9);
+    border-radius: 10px;
+    box-shadow: 0px 0px 6px rgba(0,0,0,0.5);
+    display: none;
+    overflow: auto;
+    max-height: 90vh;
+  }
+  .login-box h2 img {
+    width: 100%;
+  }
+  .login-box .title {
+    margin: auto;
+    padding: .4rem 0;
+    background: url("../images/line.png") no-repeat center bottom;
+    background-size: 100% auto;
+    font-size: 1rem;
+    color: #666;
+    width: 94%;
+    margin-bottom: 10px;
+  }
+  .login-box .iconfont { 
+    position: absolute;
+    top: 2%;
+    right: 2%;
+    text-align: right;
+    width: 8%;
+    display: none;
+  }
+  .login-box .iconfont img{ 
+    width: 100%;
+  }
+  /*end*/
+
+  /*登录按钮*/
+  .login-btn-box {
+    margin: 0 auto;
+    overflow: hidden;
+    text-align: left;
+    max-width: 94%;
+  }
+  .login-btn-box .login-btn-list{
+    position: relative;
+  }
+  .login-btn-box li{
+    margin: 0 0 .35em;
+    display: block;
+  }
+  .login-btn-box li.m5{
+    margin: 0 0 .8em;
+  }
+  .login-btn-box li a{
+    display: block;
+    position: relative;
+  }
+  .login-btn-box li a .on{
+    position: absolute;
+    top: 2px;
+    left: 0;
+    display: none;
+  }
+  
+  .login-btn-box li img {
+    width: 100%;
+    display: block;
+    transition: all 0.2s ease-in-out;  
+    -webkit-transition: all 0.2s ease-in-out;  
+    -moz-transition: all 0.2s ease-in-out;  
+    -o-transition: all 0.2s ease-in-out;
+  }
+  .login-btn-box li a:hover img,.login-btn-box li a:active img {
+    opacity: .8;
+  }
+  /*end*/
+
+  /*更多其它方式登录*/
+  .more-box {
+    text-align: center;
+    padding-top: 15px;
+    margin-bottom: 12px;
+  }
+  .more-box h3 {
+    font-size: .9rem;
+    color: #b5b3b4;
+    border-bottom: 1px solid #e6e6e6;
+    height: 9px;
+    margin: 0 0 5%;
+  }
+  .more-box h3 span{
+    background: #f9fafd;
+    padding: 0 10px;
+  }
+  .more-box h4 {
+    font-size: .7rem;
+    color: #b5b3b4;
+    margin: -5px 0 0;
+    height: 10px;
+    padding-top: .4rem;
+    background: url("../images/line.png") no-repeat center top;
+    background-size: 100% auto;
+    text-indent: -999px;
+  }
+  .more-box ul {
+    display: flex;
+    justify-content: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .more-box .other-div{
+    display: none;
+  }
+  .more-box .foreign{
+    margin-top: 10px;
+  }
+  .more-box .foreign li {
+    display: none;
+    padding: 0 20px;
+    line-height: 1.2;
+    position: relative;
+  }
+  .more-box .foreign li img {
+    width: 3.5vw;
+    margin: 0 5px 0 0;
+    vertical-align:-4px;
+    display: inline-block;
+    max-width: 38px;
+  }
+  .more-box .foreign li a {
+    display: inline-block;
+    color: #a2a2a2;
+    font-size: 1rem;
+    padding-right: 4px;
+  }
+  
+  .more-box .foreign li .guest_on {
+    position: absolute;
+    top: 2px;
+    right: -5px;
+    width: 18px;
+    display: block;
+  }
+  .more-box .foreign li .on_block,.login-btn-box li a .on_block {
+    display: block;
+  }
+  
+  .more-box .guest-box li{
+    display: block; 
+    margin: 0 8px;
+    position: relative;
+  }
+  .more-box .guest-box li img{ 
+    display: inline-block;
+    width: 5vw;
+    max-width: 62px;
+  }
+  .more-box .guest-box li .login_on{
+    position: absolute;
+    left: 50%;
+    bottom: -12px;
+    transform: translatex(-50%);
+  }
+  /*end*/
+
+  /*二维码登录*/
+  .qrcode-box {
+    padding: 12px 0;
+    max-height: 64vh;
+    overflow-y: auto;
+    display: none;
+  }
+  .qrcode-box img {
+    display: block;
+    max-width: 58%;
+    margin: auto;
+    box-shadow: 0 0 8px #c6c4ce;
+    border: 8px solid #fff;
+  }
+  .qrcode-box .text{
+    line-height: 1.4;
+    color: #999;
+    font-size: .9rem;
+    padding: 15px 0 0;
+  }
+  .qrcode-box .text img{
+    display: inline-block;
+    vertical-align: -5px;
+    border: 4px solid #fff;
+  }
+  .qrcode-box .text strong{
+    display: block;
+    color: #5a4833;
+    font-size: 1rem;
+    font-weight: bold;
+  }
+  .qrcode-box .QR-error-msg{
+    padding: 0 0 10px;
+    margin: -12px 0 0;
+  }
+  .qrcode-box .QR-error-msg .red{
+    color:red
+  }
+  .qrcode{
+    position: relative;
+  }
+  .QR-Refresh{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    width: 100%;
+    display: none;
+  }
+  .QR-invalid .QR-Refresh img {
+    display: block;
+    border: 0;
+    box-shadow: none;
+  }
+  /*end*/
+
+  /*安卓和苹果 弹出框*/
+  .confirm-box{
+    height: 100%; 
+    width: 100%; 
+    overflow: hidden; 
+    position: absolute; 
+    top: 0pt; 
+    left: 0pt;  
+    background-color: rgb(0 0 0 / 25%);
+    z-index:100;  
+    backdrop-filter: none;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+  }
+
+.confirm-main {
+  margin: auto auto;
+  position: absolute;
+  padding: 25px 0 0;
+  width: 36%;
+  max-width: 480px;
+  max-height: 70%;
+  text-align:left;
+  z-index: 99;
+  background: rgba(249,250,253,1);
+  border-radius: 3px;
+  box-shadow: 0px 0px 6px rgba(0,0,0,0.5);
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: block;
+}
+.confirm-box-android .confirm-main,.confirm-box-ios .confirm-main {
+  width:54%;
+}
+.confirm-main h2{
+  font-size: 1rem;
+  font-weight: bold;
+  padding: 0 25px;
+  margin: 0 0 .3rem;
+  color: #030303;
+}
+.confirm-main p{
+  font-size: 1rem;
+  line-height: 1.5;
+  padding: 0 25px;
+  color: #848484;
+}
+.confirm-main ul{
+  padding: 0 30px 10px 0;
+  overflow: hidden;
+  text-align: right;
+}
+.confirm-main li {
+  display: inline-block;
+  margin-left: 40px;
+  line-height: 2.6;
+}
+.confirm-main li button{
+  color: #00a9a1;
+  text-align: center;
+  background: none;
+  border: none;
+  outline:none;
+  font-size: 1rem;
+}
+.confirm-main li button:hover{
+  color: #333;
+}
+.confirm-main li button:active{
+  color: #333;
+}
+.confirm-W .confirm-main{
+  width: 76%;
+  max-width: 640px;
+}
+.confirm-W .confirm-main p{
+  line-height: 1.4;
+  margin: 0 0 5px;
+}
+.confirm-main-ios{
+  padding: 0;
+  text-align: center;
+}
+.confirm-main-ios h2{
+  padding-top: 5%;
+}
+.btnBox ,.confirm-main ul.btnBox{
+  border-top:1px solid #dedede;
+  overflow: hidden;
+  zoom:1;
+  padding: 0;
+  text-align: center;
+  margin-top: .8rem;
+}
+.btnBox li,.confirm-main ul.btnBox li{
+  float: left;
+  width: 50%;
+  margin: 0;
+}
+.btnBox li.Tcenter,.confirm-main ul.btnBox li.Tcenter{ 
+  float: none;
+  width: 100%;
+}
+.btnBox li a,.confirm-main ul.btnBox li button {
+  display: block;
+  line-height: 2.2;
+  border-right:1px solid #dedede;
+  color: #a5a5a5;
+  width: 100%;
+  padding: 4px 0 6px;
+  font-size: 1rem;
+}
+.btnBox li:last-child a ,.confirm-main ul.btnBox li:last-child button {
+  border-right:none;
+  color: #e7223b;
+}
+.btnBox li:last-child a:active ,.confirm-main ul.btnBox li:last-child button:active {
+  border-right:none;
+  color: #666;
+}
+
+  /*条款*/
+  .clause {
+    text-align: center;
+    color:#999;
+    font-size:.6rem;
+    padding: 10px 0;
+  }
+  .clause i{ 
+    color:#d3d2d2;
+    padding: 0 5px;
+  }
+  .clause a{ 
+    color:#b4b4b4;
+  }
+  /*end*/
+
+  /*页面初始加载动画*/
+  .wait-box{
+    position: relative;
+    text-align: center;
+    padding: 1% 3% 2%;
+    width: 35%;
+    max-width: 480px;
+    z-index: 99;
+    border-radius: 10px;
+    background: none;
+    box-shadow: none;
+    display: block;
+  }
+  .wait-box .sk-three-bounce {
+    margin: 15px auto;
+    width: 80px;
+    text-align: center;
+  }
+  .sk-three-bounce .sk-child {
+      width: 20px;
+      height: 20px;
+      background-color: #333;
+      border-radius: 100%;
+      display: inline-block;
+      -webkit-animation: sk-three-bounce 1.4s ease-in-out 0s infinite both;
+              animation: sk-three-bounce 1.4s ease-in-out 0s infinite both; 
+  }
+  .sk-three-bounce .sk-bounce1 {
+      -webkit-animation-delay: -0.32s;
+              animation-delay: -0.32s; 
+  }
+  .sk-three-bounce .sk-bounce2 {
+      -webkit-animation-delay: -0.16s;
+              animation-delay: -0.16s; 
+  }
+  
+  @-webkit-keyframes sk-three-bounce {
+    0%, 80%, 100% {
+      -webkit-transform: scale(0);
+              transform: scale(0); }
+    40% {
+      -webkit-transform: scale(1);
+              transform: scale(1); } 
+  }
+  
+  @keyframes sk-three-bounce {
+    0%, 80%, 100% {
+      -webkit-transform: scale(0);
+              transform: scale(0); }
+    40% {
+      -webkit-transform: scale(1);
+              transform: scale(1); } 
+  }
+  /*end*/
+
+  /*SDK加载动画*/
+  .SDKwait-box{
+    margin: auto auto;
+    position: relative;
+    text-align: center;
+    width: 35%;
+    max-width: 480px;
+    z-index: 99;
+    background: rgba(249,250,253,0.9);
+    box-shadow: 0px 0px 6px rgba(0,0,0,0.5);
+    padding: 3%;
+    border-radius: 5px;
+    display: block;
+  }
+  /*end*/
+
+
+/* css[竖向定义样式] */
+@media screen and (orientation:portrait) {
+  html, body {
+    font: 4.5vw Arial, "Lucida Grande", "Lucida Sans Unicode","Microsoft YaHei";
+  }
+.login-box,.wait-box ,.SDKwait-box{
+    width: 80%;
+    max-width: 480px;
+    padding: 2% 3% 3%;
+}
+.wait-box,.SDKwait-box{
+  display: block;
+}
+.SDKwait-box {
+  padding: 6% 3%;
+}
+.confirm-main,.confirm-box-android .confirm-main,.confirm-box-ios .confirm-main{
+  width: 76%;
+  max-width: 480px;
+  padding: 2% 3% 3%;
+}
+.confirm-main h2{
+  padding: 10px 10px 0;
+}
+.confirm-main p{
+  padding: 0 10px;
+}
+.confirm-main-ios,.confirm-box-ios .confirm-main-ios,.confirm-box-android .confirm-main-ios{
+  padding: 0;
+  text-align: center;
+}
+.more-box .foreign li img {
+  width: 7.5vw;
+}
+.confirm-main-ios h2{
+  padding-top: 7%;
+}
+.confirm-W .confirm-main ul {
+  padding: 0 30px 0px 0;
+}
+.more-box .foreign li {
+  padding: 0 36px;
+}
+.more-box .foreign li .guest_on {
+  right: 10px;
+}
+
+.more-box .guest-box li img {
+  display: inline-block;
+  width: 10vw;
+  max-width: 62px;
+}
+.reject .BtnLink {
+  right: 3%;
+}
+.login-btn-box {
+    margin: 0 auto;
+    overflow: hidden;
+    text-align: left;
+    max-width: 90%;
+}
+.tips-box {
+  width: 84%;
+}
+.storereview-box {
+  width: 76%;
+  max-width: 360px;
+}
+.title {
+  width: 90%;
+}
+/* delivery.html */
+.rechargeBox {
+  width: 76%;
+  max-width: 360px;
+}
+
+}
+
+/* 竖屏 */
+@media screen and (orientation:portrait) and (min-width: 668px) {
+.confirm-main,.confirm-main p,.confirm-main li button,.confirm-main h2,.more-box .foreign li a,.confirm-main ul.btnBox li button{
+  font-size: .65rem;
+}
+.more-box .foreign li .guest_on {
+  top: 15px;
+}
+.sms-box li,.sms-box .ivu-btn {
+  height: 60px;
+  line-height: 60px;
+}
+.sms-box li.tips{
+  line-height: 1;
+  height: auto;
+  font-size: .6rem;
+}
+.sms-box ,.sms-box .btn-submit,.return {
+  font-size: .6rem;
+}
+.sms-box .btn-submit{
+  height: 64px;
+}
+.sms-box .ivu-btn {
+  font-size: .5rem;
+}
+.qrcode-box .text{
+  font-size: .6rem;
+}
+.qrcode-box .text strong{
+  font-size: .7rem;
+}
+.qrcode-box img {
+  max-width: 204px;
+}
+}
+/* 横屏 */
+@media screen and (orientation: landscape) and (min-width: 1024px) {
+  .confirm-main,.confirm-main p,.confirm-main li button,.confirm-main h2,.more-box .foreign li a,.confirm-main ul.btnBox li button,.sms-box ,.sms-box .btn-submit,.return,.sms-box .tips{
+    font-size: .8rem;
+  }
+  .more-box .foreign li .guest_on {
+    top: 8px;
+  }
+  .sms-box li,.sms-box .ivu-btn {
+    height: 60px;
+    line-height: 60px;
+  }
+  .sms-box li.tips{
+    line-height: 1;
+    height: auto;
+  }
+  .sms-box .btn-submit{
+    height: 64px;
+  }
+  .WeChatPayTitle img{
+    width: 45%;
+  }
+  .WeChatPayQrcode img{
+    width: 55%;
+  }
+  .WeChatPayTisp img{
+    width: 55%;
+  }
+  .qrcode-box img {
+    max-width: 204px;
+  }
+}
+
+/* 横屏 */
+@media screen and (orientation: landscape) and (max-width: 960px) {
+    .WeChatPay {
+      font-size: .6rem;
+    }
+    .WeChatPayTitle {
+      padding:0;
+    }
+    .WeChatPayTitle img{
+      width: 22%;
+    }
+    .WeChatPayQrcode img{
+      width: 25%;
+    }
+    .WeChatPayTisp img{
+      width: 25%;
+    }
+}
+
+@keyframes zoom {
+  from {transform: scale(0.94)}
+  to {transform: scale(1)}
+}

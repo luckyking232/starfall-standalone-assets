@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" />
+	<title>Sign in with Google</title>
+	<script src="../../js/PnSDK-Internal.js?7"></script>	
+	<!-- <link rel="stylesheet" href="../css/style.css" />
+	<link rel="stylesheet" href="../css/intlTelInput.css" /> -->
+	<!-- <script src="../../js/PnSDK-Internal.js?7"></script> -->
+	<!-- <script src="../../js/public/intlTelInput.js"></script> -->
+
+	<style>
+		input::placeholder {
+			color: #ccc;
+		}
+	</style>
+</head>
+
+<body class="unselectable" ondragstart="return false">
+</body>
+
+<script language="javascript">
+	// PnSDKConnector.loadScripts();
+
+	// let bind_mode = false;
+	// function PnSDKEntrance(parameters) {
+	// 	bind_mode = parameters && parameters.extra == 'bind';
+		// let google_client_id = PnSDKCommon.global.config.configs['google_client_id'] || '622380691819-89faurvveicltbfmhla0iajl4ebd6l9g.apps.googleusercontent.com';
+		// let google_client_id = '622380691819-89faurvveicltbfmhla0iajl4ebd6l9g.apps.googleusercontent.com';
+		let google_client_id = PnSDKCommon.GetQueryString('google_client_id');
+		let appid = PnSDKCommon.GetQueryString('appid');
+		let mode = PnSDKCommon.GetQueryString('mode');
+
+		let prompt = 'consent';
+		let scope = 'https://www.googleapis.com/auth/userinfo.profile';
+
+		if(mode == 'iap') {
+			prompt = 'login';
+			// prompt = '';
+			scope = ['https://www.googleapis.com/auth/googleplay.products https://www.googleapis.com/auth/googleplay.purchases'];
+		}
+
+		console.log("PnSDK: google_client_id => " + google_client_id);
+
+		var form = document.createElement('form');
+		form.setAttribute('method', 'GET'); // Send as a GET request.
+		form.setAttribute('action', 'https://accounts.google.com/o/oauth2/v2/auth');
+
+		// console.log(`https://p4.17996api.net/rest/v1/ggreceive`);
+
+		var params = {'client_id': google_client_id,
+			'redirect_uri': `https://p4.haoplay.com/rest/v1/ggreceive`,
+			// 'prompt': 'consent',
+			'prompt': prompt,
+			'response_type': 'code',
+			// 'scope': 'https://www.googleapis.com/auth/userinfo.profile',
+			'scope': scope,
+			// 'scope': 'openid',
+			'include_granted_scopes': 'true',
+			'state': JSON.stringify({appid: appid}) };
+
+		for (var p in params) {
+			var input = document.createElement('input');
+			input.setAttribute('type', 'hidden');
+			input.setAttribute('name', p);
+			input.setAttribute('value', params[p]);
+			form.appendChild(input);
+		}
+
+		// Add form to page and submit it to open the OAuth 2.0 endpoint.
+		document.body.appendChild(form);
+		form.submit();							
+	// }
+
+</script>
+
+</html>

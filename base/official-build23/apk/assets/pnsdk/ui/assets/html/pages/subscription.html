@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>subscription</title>
+    <script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body>
+
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+
+    function PnSDKEntrance(parameters) {
+		PnSDK.getReceipt().then(receipt => {
+			if (!receipt) {
+				PnSDK.notify("PnSDKQuerySubscriptionNotification");
+				PnSDK.close();
+				return;
+			}
+
+			PnImpl.reqVerifySubs(receipt.receipt).then(data => {
+				if(!parameters.product) {
+					PnSDK.notify("PnSDKQuerySubscriptionNotification", data.data.latest_receipt_info);
+				} else {
+					data.data.latest_receipt_info.forEach(transaction => {
+						if(transaction.product_id == parameters.product) {
+							PnSDK.notify("PnSDKQuerySubscriptionNotification", [transaction]);
+						}
+					});
+				}
+
+				PnSDK.close();
+			}).catch(err => {
+				PnSDK.notify("PnSDKQuerySubscriptionNotification");
+				PnSDK.close();
+			});
+		});
+    }
+</script>
+
+</html>

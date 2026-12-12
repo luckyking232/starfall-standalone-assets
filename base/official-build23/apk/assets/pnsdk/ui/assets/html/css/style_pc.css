@@ -1,0 +1,172 @@
+html, body {
+  font: 18px Arial, "Lucida Grande", "Lucida Sans Unicode","Microsoft YaHei";
+  background: #fff;
+}
+button{
+  cursor: pointer;
+}
+.zoom70{
+  zoom: .7;
+}
+a:active,button:active{
+  animation-name: none;
+  animation-duration: 0;
+}
+.login-box, .wait-box, .confirm-mian, .SDKwait-box, .qrcode-Box {
+  background: #fff;
+  box-shadow:none;
+  width: 82%;
+  max-width: 440px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+.bg {
+  background: none;
+}
+
+.more-box .guestBox li img {
+  width: 9vw;
+  max-width: 62px;
+}
+.more-box .guestBox li a:hover img {
+  background-color: #fff;
+}
+.more-box .foreign li .on_block,.btn-box li a .on_block,.more-box .guestBox li .login_on {
+  display: none;
+}
+.sms-box {
+  padding-bottom: 15px;
+}
+.sms-box li input{
+  border: 1px solid #ebebeb;
+  color: #3c4044;
+  font-size: 18px;
+  font-family: Arial;
+}
+.sms-box li input:focus{
+  border: 1px solid #ebebeb;
+  background: #fff;
+}
+.sms-box .ivu-btn{
+  font-size:15px;
+  border-left: 1px solid #ebebeb;
+}
+.sms-box .btn-submit{
+  font-size: 20px;
+}
+.sms-box .tips,.submit-tips{
+  font-size: clamp(12px, 0.8rem, 16px);
+}
+.sms-box li.tips {
+  padding: 5px;
+}
+.btn-box .providers a {
+  border: 1px solid #ebebeb;
+  border-radius: 6px;
+  padding: 0 35px;
+  background-color: #fff;
+}
+.clause {
+  font-size: 13px;
+}
+.qrcode-Box img,.qrcode-Box canvas {
+  max-width: 180px;
+}
+.iconfont {
+  right: -3%;
+}
+.return a{
+  left: -3%;
+}
+.promptBox {
+  display: block;
+  max-width: 360px;
+  text-align: center;
+  font-size: 14px;
+}
+.promptBox p{ 
+  padding: 10px 0;
+  color: #999;
+}
+.promptBox .promptBtn{
+  border-radius:50px;
+  background: #fe6724;
+  color: #fff;
+  font-weight: bold;
+  display: block;
+  line-height: 1.5;
+  padding: 10px;
+  margin: 12px 15px 20px;
+}
+.promptBox .promptBtn:hover {
+  filter: brightness(.97);
+  transition: .2s;
+}
+.promptBox .promptBtn:active {
+  filter: brightness(.82);
+  transition: .2s;
+}
+.promptBox .promptHelp{
+  float: right;
+  color:#666;
+  padding-right: 15px;
+  text-decoration:underline;
+}
+.promptBox .promptHelp:hover{
+  color: #eb5e2b;
+}
+
+.payBox {
+  max-width: 360px;
+}
+.payBox h2{
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.5;
+  color: #444;
+  margin: 0 0 10px;
+  padding-top: 5px;
+}
+.payBox p{
+  line-height: 1.6;
+  font-size: 12px;
+  color: #999;
+}
+.payBox h3{
+  display: block;
+  font-size: 26px;
+  font-weight: bold;
+  margin: 0 0 10px;
+  color: #fb2d39;
+}
+.payBox .payBoxBtn {
+  background: #fe6724;
+  color: #fff;
+  border-radius:50px;
+  font-weight: bold;
+  display: block;
+  line-height: 1.5;
+  font-size: 14px;
+  padding: 10px;
+  margin: 12px 20px;
+}
+.payBox .disabled-link {
+  pointer-events: none;
+  background-color: #dfdede;
+  color: #a6a5a5;
+}
+
+.sk-three-bounce .sk-child{
+  width: 10px;
+  height: 10px;
+}
+
+/* 高分屏大于200%执行 */
+@media (min-resolution: 3.15dppx) {
+  .zoom70{
+    zoom: .6;
+  }
+  .more-box .guestBox li img {
+    width: 11vw;
+  }
+}

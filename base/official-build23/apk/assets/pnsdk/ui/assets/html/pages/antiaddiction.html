@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body>
+
+</body>
+
+<script language="javascript">
+    function start() {
+        PnSDK.log("Process antiAddiction.");
+        PnSDK.antiAddiction().then(() => {
+            PnSDK.close();            
+        }).catch((err) => {
+            PnSDK.close();            
+        });
+    }
+
+    start();
+</script>
+
+</html>

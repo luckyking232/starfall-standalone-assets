@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" />
+	<title>Sign in with Apple</title>
+	<script src="../../js/PnSDK-Internal.js?7"></script>	
+	<script type="text/javascript" src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js"></script>
+	<!-- <link rel="stylesheet" href="../css/style.css" />
+	<link rel="stylesheet" href="../css/intlTelInput.css" /> -->
+	<!-- <script src="../../js/PnSDK-Internal.js?7"></script> -->
+	<!-- <script src="../../js/public/intlTelInput.js"></script> -->
+
+	<style>
+		input::placeholder {
+			color: #ccc;
+		}
+	</style>
+</head>
+
+<body class="unselectable" ondragstart="return false">
+</body>
+
+<script language="javascript">
+
+	let appid = PnSDKCommon.GetQueryString('appid');
+	let bundleid = PnSDKCommon.GetQueryString('bundleid');
+	let host = PnSDKCommon.GetQueryString('host');
+
+	AppleID.auth.init({
+		clientId: bundleid,
+		redirectURI: host + 'rest/v1/appleauth.php',
+		state: appid,
+		usePopup: false // or false if you want to redirect the user
+	});
+
+	AppleID.auth.signIn().then(data => {
+		console.log(data);
+	}).error(error => {
+		console.error(error);
+	});
+
+</script>
+
+</html>

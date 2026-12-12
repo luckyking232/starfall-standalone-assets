@@ -1,0 +1,18 @@
+html,
+body,
+.login-box,
+.wait-box,
+.confirm-mian,
+.SDKwait-box,
+.qrcode-Box {
+  background: none;
+}
+
+h2.title {
+  background: url(https://res.17996cdn.net/www/images/nav-logo.png) no-repeat center top;
+  background-size: 56%;
+}
+
+h2.title img {
+  opacity: 0;
+}

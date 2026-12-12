@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+	<script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body>
+
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+    function PnSDKEntrance(parameters) {
+		if(PnSDKConnector.platform == 'android') {
+			PnSDK.translate(Lang.prototype.pack);
+		}
+
+		PnSDK.get('privateDebug', '', true).then(debug => {
+			if(debug) {
+				PnSDK.toast('PnSDK initialization in progress.');
+			}
+		});
+
+		let term_method = PnSDKCommon.global.local_config['term_method'] || '';
+		if(term_method != 'none') {
+			// 安卓在原生代码中控制
+			if(PnSDKConnector.platform == 'ios') {
+				PnSDK.get('term', '', true).then(last_term => {
+					if (!last_term) {
+						window.sdk.showTermDialog();
+					}
+				});
+			}
+		}
+
+		PnImpl.reqInit().then(() => {
+			PnSDK.get('termAgreed', false, false).then(termAgreed => {
+				PnSDK.save("new", 0, true);
+
+				let term_method = PnSDKCommon.global.local_config['term_method'] || '';
+				if(term_method == 'none') {
+					termAgreed = true;
+				}
+
+				if(termAgreed) {
+					PnSDK.notify("PnSDKTermNotification", {agree: true});
+				}
+
+				if(termAgreed) {
+					PnSDK.params().then(params => {
+						PnSDK.save('term', params['term'], true)
+						PnSDK.close();
+					});
+					return;
+				}
+
+				PnSDK.close();
+			});
+		}).catch(error => { 
+			PnSDK.save("config", null, true);
+			PnSDK.close();
+		});
+
+    }
+</script>
+
+</html>

@@ -1,0 +1,57 @@
+<a href="javascript:dyCheck();">
+		<h2 class="title" lang="en" data-lang-token=""><img lang="en" data-lang-token="LOGO" src="../../html/images/logo-cn.svg"></h2>
+</a>
+<a href="javascript:QRLogin();" class="iconfont lqr icon-qrcode" style="display: none;">
+	<img src="../../html/images/icon-qrcode.png?v=1">
+</a>
+<a href="javascript:PnSDK.close();" class="iconfont icon-return" style="display: none;"><img src="../../html/images/icon-return.png"></a>
+
+<div class="btn-box">
+	<div class="phoneBox">
+		<p class="mobileNumber phoneNumber">1381***5678</p>
+		<div class="NTAuth phoneSubmit">
+			<a href="javascript:reqLogin('ntauth');">本机号码登录</a>
+		</div>
+		<div class="SMS phoneSubmit" style="display: none;">
+			<a href="javascript:reqLogin('sms');">短信登录</a>
+		</div>
+	</div>
+	
+	<div class="more-box">
+		
+		<ul class="subproviders guestBox">
+		</ul>
+	</div>
+	<p class="clause"><a href="javascript:PnSDK.openService('terms');">
+		<span lang="en" data-lang-token="TERMS_TITLE2">服务条款</span></a>
+		<i>|</i><a href="javascript:PnSDK.openService('privacy');">
+		<span lang="en" data-lang-token="TERMS_TITLE1">隐私政策</span></a>
+	</p>
+</div>
+
+<script language="javascript">
+
+function autoRun() {
+	PnSDK.get('mobileNum', '', false).then(num => {
+		if(!num || num == '') {
+			$('.mobileNumber').hide();
+			$('.NTAuth').hide();
+			$('.SMS').show();
+			return;
+		}
+
+		$('.phoneNumber').html(num);
+	});
+
+	if(PnSDKConnector.IsPC()) {
+		PnSDK.SetWindowSize({width:500, height:300});
+	} else if(PnSDKConnector.platform == 'web') {
+		$('.icon-return').show();
+	}
+}
+
+// autoRun();
+
+</script>
+			
+		

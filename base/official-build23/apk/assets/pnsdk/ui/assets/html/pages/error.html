@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+    <title>error</title>
+    <link rel="stylesheet" href="../css/style.css"/>
+    <script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body onclick="goRefer()"  ondragstart="return false">
+<div class="bg"></div>
+<div class="container">
+    <!--wait-->
+    <div class="wait-box error" id="wait-box">
+    </div>
+    
+</div>
+
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+	
+    var _url = '';
+	function PnSDKEntrance(parameters) {		
+		_url = parameters.refer;
+		$('#wait-box').html('<p lang=\'en\'>ERROR_NETWORK<span class="dot-ani"></span></p>');
+	}
+
+    function goRefer() {
+		PnSDK.log('goRefer: ' + _url);
+        window.location.href = _url;
+    }
+      
+</script>
+</html>

@@ -1,0 +1,223 @@
+<a href="javascript:dyCheck();">
+		<h2 class="title" lang="en" data-lang-token=""><img lang="en" data-lang-token="LOGO" src="../../html/images/logo-cn.svg"></h2>
+</a>
+<a href="javascript:QRLogin();" class="iconfont lqr icon-qrcode" style="display: none;">
+	<img src="../../html/images/icon-qrcode.png?v=1">
+</a>
+<a href="javascript:PnSDK.close();" class="iconfont icon-return" style="display: none;"><img src="../../html/images/icon-return.png"></a>
+
+	<div class="sms-box">
+		<ul>
+			<li class="border">
+				<input id="email" class="email"
+				type="email" placeholder="Email" oninput="validateEmail()"/>
+			</li>
+			<li class="border">
+				<input class="ivu-input" type="number" id="code" maxlength="8" required="" />
+				<button class="ivu-btn" onclick="send();" lang="en" data-lang-token="GET_CODE" style="color: gray;cursor:not-allowed;" disabled></button>
+				<p class="tips" style="display:none"></p>
+			</li>
+			<li>
+				<button class="btn-submit" onclick="clickButton();" lang="en" data-lang-token="LOGIN"></button>
+				<p class="submit-tips" style="display:none" lang="en"  data-lang-token="ERROR_GOOGLE_12502"></p>
+			</li>
+
+		</ul>
+	</div>
+	<div class="more-box">	
+		<ul class="subproviders guestBox">
+		</ul>
+	</div>
+	<p class="clause"><a href="javascript:PnSDK.openService('terms');">
+		<span lang="en" data-lang-token="TERMS_TITLE2"></span></a>
+		<i>|</i><a href="javascript:PnSDK.openService('privacy');">
+		<span lang="en" data-lang-token="TERMS_TITLE1"></span></a>
+	</p>
+
+<script language="javascript">
+   var email = $('#email').val(); 
+    if (isValidEmail(email)) {
+      $('.ivu-btn').css({"color":"","cursor":""});
+	  $(".ivu-btn").prop('disabled', false); 
+	  ivuBtn();
+    } 
+
+$(document).ready(function() {
+  var clickCount = 0;
+  var timer; 
+  
+  $(".btn-submit").click(function() {
+    clearTimeout(timer); 
+
+    clickCount++; 
+
+    if (clickCount >= 3) {
+      $(".btn-submit").prop("disabled", true); 
+	  $(".submit-tips").show();
+      setTimeout(function() {
+        $(".btn-submit").prop("disabled", false); 
+		$(".submit-tips").hide();
+        clickCount = 0; 
+      }, 30000); 
+    } else {
+      timer = setTimeout(function() {
+        clickCount = 0; 
+      }, 5000); 
+    }
+  });
+});
+
+function autoRun() {
+	PnSDK.get("privateEmail", '', true).then((result) => {
+		if (result) {
+			$('#email').val(result);
+			validateEmail();
+		};
+	});
+
+	if(PnSDKConnector.IsPC()) {
+		PnSDK.SetWindowSize({width:500, height:380});
+	} else if(PnSDKConnector.platform == 'web') {
+		$('.icon-return').show();
+	}
+}
+
+//ceshi
+
+function login() {
+
+		let email = $('#email').val();
+
+		PnSDK.params().then(params => {
+			$(".tips").fadeOut();
+			params['code'] = $('#code').val();
+
+			if (params['code'].length == 0) {
+				$(".tips").fadeIn();
+				return;
+			}
+
+			params['openid'] = email;
+			params['email'] = email;
+			params['provider'] = 'email';
+
+			let api = 'api/login';
+			PnSDK.saveLastAPI("api/login", params);
+			
+			PnSDK.reqPost(api, params).then(data => {
+				PnSDK.wait("", 0);
+
+				if (data.msg) {
+					PnSDK.save("lastLoginMsg", data.msg, true);
+				}
+
+				if (data.jwt) {
+					PnSDK.save("provider", params['provider'], true);
+					PnSDK.procLogin(data.code).then(() => {
+
+						if (data.code == 301) {
+							return;
+						}
+
+						if (data.code >= 400) {
+							back();
+							return;
+						}
+
+						PnSDK.save("privateEmail", email, true);
+						PnSDK.close();
+					});
+				} else {
+					$(".tips").removeClass('tips-black');
+					$(".tips").html(data.msg);
+					$(".tips").fadeIn();
+
+					if(data.code == 0) {
+						PnSDK.close();
+					}
+					return;
+				}
+
+			}).catch(error => {
+				PnSDK.wait("", 0);
+			});
+		});
+	}
+
+	function send() {
+		window.sdk.autoShowTerm('email.send').then(() => {
+			PnSDK.params().then(params => {
+				let email = $('#email').val();
+
+				params['provider'] = 'email';
+				params['email'] = email;
+
+				PnSDK.reqPost('api/send', params, true).then(data => {
+					PnSDK.wait("", 0);
+					if (data.ret == 0) {
+						$(".tips").html(window.lang.translate("SEND_EMAIL_CODE"));
+						$(".tips").addClass('tips-black');
+						$(".tips").fadeIn();
+						PnSDK.save("privateEmail", email, true);
+						return;
+					}
+					else {
+						$(".tips").removeClass('tips-black');
+						$(".tips").html(data.msg);
+						$(".tips").fadeIn();
+						return;
+					}
+
+				}).catch(error => {
+					PnSDK.wait("", 0);
+				});
+			});
+		});
+	}
+
+	function clickButton() {
+		login();
+	}
+
+	function isValidEmail(email) {
+		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+	}
+
+	function ivuBtn(){
+		$(".ivu-btn").click(function() {
+			var countdown = 60; 
+			$(this).prop('disabled', true); 
+			$(this).css({"color":"gray","cursor":"not-allowed"});
+			$(this).text(countdown + "s"); 
+			$("#email").prop('disabled', true);
+
+			var interval = setInterval(function() {
+			countdown--;
+			if (countdown > 0) {
+				$(".ivu-btn").text(countdown + "s"); 
+			} else {
+				clearInterval(interval); 
+				$('.ivu-btn').css({"color":"","cursor":""});
+				$(".ivu-btn").text(window.lang.translate("GET_CODE")); 
+				$(".ivu-btn").prop('disabled', false); 
+				$("#email").prop('disabled', false);
+			}
+			}, 1000); 
+		});
+	}
+
+	function validateEmail() {
+		let email = $('#email').val();
+		if(isValidEmail(email)) {
+			$(".ivu-btn").prop('disabled', false); 
+			$('.ivu-btn').css({"color":"","cursor":""});
+			ivuBtn();
+  
+		} else {
+			$('.ivu-btn').attr('disabled', true);
+			$('.ivu-btn').css({"color":"gray","cursor":"not-allowed"});
+		}
+	}
+
+</script>
+			

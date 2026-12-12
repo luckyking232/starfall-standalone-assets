@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+	<script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body>
+
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+    function PnSDKEntrance(parameters) {
+		PnSDK.mute = true;
+		// PnSDK.log('PnSDKEntrance', JSON.stringify(parameters));
+		
+		req(parameters).then(() => {
+			PnSDK.close();
+		}).catch(error => { 
+			console.error('PnSDK err', error);
+			PnSDK.close();
+		});
+
+    }
+
+	function req(parameters) {
+		let self = this;
+		
+		return new Promise((resolve, reject) => {
+			PnSDK.params().then(params => {
+				let host = PnSDKCommon.getDeliveryHost();
+
+				Object.keys(parameters).forEach(k => {
+					params[k] = parameters[k];
+				});
+
+				params['orderid'] = parameters.orderid;
+				params['productid'] = parameters.product;
+				params['currency'] = parameters.currency;
+				params['price'] = parameters.price;
+				params['outerid'] = parameters.outerid || '';
+
+				delete params['fcmToken'];
+
+				PnSDK.post(host + 'order/track?l=' + encodeURIComponent(params['l']), params).then(data => {
+					resolve(data);
+				}).catch(error => {
+					console.error('PnSDK err', error);
+					reject(error);
+				});
+			}).catch(error => { 
+				PnSDK.log('PnSDK err', JSON.stringify(error));
+				reject(error) ;
+			});
+		});
+	}
+
+</script>
+
+</html>

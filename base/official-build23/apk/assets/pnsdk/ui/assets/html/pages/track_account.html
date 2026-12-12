@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+	<script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body>
+
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+	PnSDK.mute = true;
+
+    function PnSDKEntrance(parameters) {
+		// console.log('PnSDKEntrance', JSON.stringify(parameters));
+		let openid = parameters.openid || '';
+		Promise.all([PnSDK.get("jwt", "", true), PnSDK.get("area", "", true), PnSDK.get("partition", "", true)]).then(data => {
+			let jwt = data[0];
+			let area = data[1];
+			let partition = data[2];
+
+			let provider = 'mute';
+			let params = PnSDKCommon.global.params;
+
+			// console.log('PnSDKEntrance', parameters);
+			params['provider'] = provider;
+			params['openid'] = openid;
+
+			let immediate = false;
+			
+			if(parameters.auth) {
+				if(parameters.auth.area) {
+					PnSDK.save('area', parameters.auth.area || '', true);
+					if(parameters.auth.area != area) {
+						immediate = true;
+					}
+				} else {
+					parameters.auth.area = area;
+				}
+
+				if(parameters.auth.partition) {
+					PnSDK.save('partition', parameters.auth.partition || '', true);
+					if(parameters.auth.partition != partition) {
+						immediate = true;
+					}
+				} else {
+					parameters.auth.partition = partition;
+				}
+			}
+
+			if(!immediate)  {
+				if (jwt) {
+					let jwtData = PnSDKCommon.parseJwt(jwt);
+					if(jwtData.openid && jwtData.openid == openid) {
+						if (jwtData.vfp && jwtData.vfp >= (new Date().getTime() / 1000)) {
+							// 无需发送登录
+							PnSDK.save("privateSigned", true, false);
+							PnSDK.notify("PnSDKPassportNotification");
+
+							PnSDK.close();
+							return;
+						}
+					}
+				}
+			}
+
+
+			params['authdata'] = JSON.stringify(parameters.auth || '');
+
+			PnSDK.reqPost('api/login', params, true).then(data => {
+				// console.log('PnSDK.reqLogin', data);
+				// PnSDK.log('PnSDK.reqLogin', data);
+
+				PnSDK.close();
+			}).catch(error => {
+				console.error('PnSDK.reqLogin err', error);
+				// PnSDK.log('PnSDK.reqLogin err', JSON.stringify(error));
+				PnSDK.close();
+			});
+		});
+    }
+
+
+
+</script>
+
+</html>

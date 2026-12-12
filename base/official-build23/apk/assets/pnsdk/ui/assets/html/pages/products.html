@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+	<script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body>
+
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+	
+    function PnSDKEntrance(parameters) {
+		PnSDK.get('privateProducts', '', false).then(cache => {
+			if(cache) {
+				proc(parameters, cache);
+				return;
+			}
+				
+			PnSDK.queryProducts(parameters.extra).then(data => {
+				if(!data.code) {
+					PnSDK.save('privateProducts', data, false);
+					proc(parameters, data);
+					return;
+				}
+				
+				proc();
+			}).catch(error => {
+				console.error(error);
+				proc();
+			});				
+		});
+    }
+
+	function proc(parameters, data) {
+		if(!data) {
+			PnSDK.products([], '', '');
+			PnSDK.close();
+			return;
+		}
+
+		let products = [];
+		let locale = data.locale || '';
+		let currency = data.currency || 'USD';
+		if(!data.code) {
+			let targets = [];
+			parameters.productIdentifiers.forEach(pid => {
+				targets[pid] = pid;
+			});
+
+			data.data.forEach(product => {
+				if(targets[product.productid]) {
+					products.push(product);
+				}
+			});
+		}
+
+		PnSDK.products(products, locale, currency);
+		PnSDK.close();
+	}
+</script>
+
+</html>

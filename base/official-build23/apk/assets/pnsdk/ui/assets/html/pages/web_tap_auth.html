@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" />
+	<title>Sign in with Google</title>
+	<script src="../../js/PnSDK-Internal.js?7"></script>	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.0.0/crypto-js.min.js"></script>
+
+	<!-- <link rel="stylesheet" href="../css/style.css" />
+	<link rel="stylesheet" href="../css/intlTelInput.css" /> -->
+	<!-- <script src="../../js/PnSDK-Internal.js?7"></script> -->
+	<!-- <script src="../../js/public/intlTelInput.js"></script> -->
+
+	<style>
+		input::placeholder {
+			color: #ccc;
+		}
+	</style>
+</head>
+
+<body class="unselectable" ondragstart="return false">
+</body>
+
+<script language="javascript">
+
+		async function launchAuth() {
+			let l = PnSDKCommon.GetQueryString('l');
+			let region = PnSDKCommon.GetQueryString('region');
+			let client_id = 'actamud8kqgecxkxbo';
+			let redirect_uri = 'https://p4cn.haoplay.com.cn/rest/v1/tapreceive';
+			let code_verifier = sha256(Math.random() * (new Date().getMilliseconds()));
+			let code_challenge = sha256(code_verifier);
+
+			let state = JSON.stringify({
+				'appid': PnSDKCommon.GetQueryString('appid'),
+				'l': l,
+				'code_verifier': code_verifier,
+			});
+
+			if(region != 'cn') {
+				
+			}
+
+			let url = 'https://accounts.taptap.cn/authorize?' 
+				+ 'client_id=' + encodeURIComponent(client_id)
+				+ '&response_type=code'
+				+ '&redirect_uri=' + encodeURIComponent(redirect_uri)
+				+ '&state=' + encodeURIComponent(state)
+				+ '&code_challenge=' + encodeURIComponent(code_challenge)
+				+ '&code_challenge_method=S256'
+				;
+
+			window.location.href = url;
+		}
+
+		launchAuth();
+
+		function sha256(message) {
+			const hash = CryptoJS.SHA256(message);
+			return hash.toString(CryptoJS.enc.Base64).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+		}
+</script>
+
+</html>

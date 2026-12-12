@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+    <title>PnSDK for Unity</title>
+    <script type="text/javascript" src="//p4cn.17995api.net/static/jsapi/PnSDK-h5.js"></script>
+</head>
+
+<body class="unselectable">
+    <!-- <div class="bg"></div> -->
+    <div class="container">
+    </div>
+		<div id="loader" class="loader">
+		</div>
+		
+</body>
+
+<script language="javascript">
+	//var AppId = 2000011
+	//var Language = "cn"
+  if(!window.AppId || !window.Language) {
+		console.log('window.AppId or window.Language is not set');
+    location.reload();
+  }
+	window.addEventListener('message', function (event) {
+			// console.log('PnSDK message', event);
+		if (event.data && event.data.pin == 'PnSDK-Internal' && event.data.action) {
+			if(event.data.action == 'debug') {
+				console.log("PnSDK:debug", event.data);
+			}
+		}
+
+		if(event.data && event.data.pin == 'PnSDK-H5-Global-Config') {
+			console.log("PnSDK:debug", event.data);
+			var data = event.data
+			if(data.data.config.configs.universal && data.data.config.configs.universal.steam){
+				var steam = data.data.config.configs.universal.steam;
+				var steamConfig = steam[steam.default]
+				if(steamConfig && steamConfig.appid && typeof PNSDKSteamInit == 'function') {
+					if(steamConfig.hpappid && steamConfig.hpappid != window.AppId) {
+						console.log("PnSDK:steamConfig.appid != window.AppId", steamConfig.appid, window.AppId);
+						return;
+					}
+					console.log("PnSDK:PNSDKSteamInit", steamConfig.appid);
+					PNSDKSteamInit({steam_appid: steamConfig.appid})
+				}
+			}
+			
+		}
+
+		if (event.data && event.data.pin == 'PnSDK' && event.data.action) {
+			if(event.data.action == 'debug') {
+				console.log("PnSDK:debug", event.data);
+			}
+
+			let data = event.data.data;
+
+			if(event.data.action == PnSDKPassportNotification) {
+				let acc = PnJS.getAccountInfo();
+				console.log("PnSDK getAccountInfo", acc);
+        HPSDKLoginSuccess(JSON.stringify(acc))
+				return;
+			}
+
+			if(event.data.action == PnSDKPaymentNotification) {
+				let data = event.data.data;
+				if(data) {
+					console.log("充值成功 :", data);
+
+					let productid = data.productid; // 充值项ID
+					let orderid = data.orderid; // SDK充值平台订单号
+					let nonce = data.nonce // 透传参数
+
+				} else {
+					// 用户取消 或者 充值失败
+				}
+			}
+
+			if(event.data.action == PnSDKProductsNotification) {
+				let data = event.data.data;
+				console.log("PnSDK queryWithProducts", JSON.stringify(data));
+				return;
+			}
+
+			if(event.data.action == PnSDKReadyNotification) {
+				// 每次都调用初始化，会有自动登出风险（比如服务器停服状态，非白名单用户登录以后进入用户中心会被清空jwt）
+				PnJS.startWithAppID(window.AppId, window.Language, window.VCode);
+        if(window.OnInited) {
+					console.log("PnSDK onInited");
+          window.OnInited();
+        }
+				document.querySelector('#loader').style.display = 'none';
+				return;
+			}
+
+			return;
+		}
+
+	});
+
+</script>
+
+</html>

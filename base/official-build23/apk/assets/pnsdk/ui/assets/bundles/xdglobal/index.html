@@ -1,0 +1,67 @@
+<a href="javascript:dyCheck();">
+	<h2 class="title"><img src="../../html/images/logo-xd.svg"></h2>
+</a>
+<a href="javascript:QRLogin();" class="iconfont lqr icon-qrcode" style="display: none;">
+	<img src="../../html/images/icon-qrcode.png?v=1">
+</a>
+<a href="javascript:PnSDK.close();" class="iconfont icon-return" style="display: none;"><img src="../../html/images/icon-return.png"></a>
+<div class="btn-box">
+	<ul class="providers">
+	</ul>
+	<div class="more-box">
+		<h4 class="other_div" lang="en" data-lang-token="OTHER_LOGIN">OTHER_LOGIN</h4>
+		<!-- <h4>选择其他方式登录</h4> -->
+		<ul class="subproviders guestBox">
+
+		</ul>
+
+		<!-- foreign 为海外版本游客 -->
+		<ul class="foreign">
+			<li class="guest guest-provider" style="display: none;"></li>
+		</ul>
+
+	</div>
+	<p class="clause"><a href="javascript:PnSDK.openService('terms');">
+		<span lang="en" data-lang-token="TERMS_TITLE2">Terms of services</span></a>
+		<i>|</i><a href="javascript:PnSDK.openService('privacy');">
+		<span lang="en" data-lang-token="TERMS_TITLE1">Privacy Policy</span></a>
+	</p>
+
+	<!-- <p class="clause"><a href="javascript:showTerm();">
+			<span lang="en" data-lang-token="TERMS_TITLE2">Terms of services</span>
+			<i>|</i>
+			<span lang="en" data-lang-token="TERMS_TITLE1">Privacy Policy</span></a>
+	</p> -->
+
+</div>
+
+<script language="javascript">
+
+function autoRun() {
+	console.log("autoRun");
+
+	if(PnSDKConnector.IsPC()) {
+		let config = PnSDKCommon.global.local_config;
+		let global_config = PnSDKCommon.global.config;
+
+		if (global_config['provider'] && global_config['provider']['main']) {
+			config.providers = global_config['provider'];
+		}
+
+		let main = config.providers.main || [];
+		let sub = config.providers.sub || [];
+
+		let height = 200 + 60 * main.length;
+		if(sub.length > 0) {
+			height += 53;
+		}
+
+		PnSDK.SetWindowSize({width:500, height:height});
+	} else if(PnSDKConnector.platform == 'web') {
+		$('.icon-return').show();
+	}
+}
+
+// autoRun();
+</script>
+			

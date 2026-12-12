@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+    <title>wait</title>
+    <script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body ondragstart="return false">
+<div class="bg"></div>
+<div class="container">
+    <!--wait-->
+    <div class="SDKwait-box" id="wait-box">
+        
+    </div>
+</div>
+
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();	
+	
+    function PnSDKEntrance(parameters) {
+        $('#wait-box').append('<p lang=\'en\'>' + (parameters.msg || '') + '<span class="dot-ani"></span></p>');
+
+        setTimeout(() => {
+            PnSDK.close({page: 'wait'});
+        }, parameters.seconds * 1000);
+    }
+</script>
+</html>

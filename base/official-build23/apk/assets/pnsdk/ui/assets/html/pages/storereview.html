@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+    <title>storereview</title>
+    <link rel="stylesheet" href="../css/style.css"/>
+    <script src="../../js/PnSDK-Internal.js?7"></script>
+
+</head>
+
+<body ondragstart="return false">
+<div class="bg"></div>
+<div class="container">
+    <!--storereview-->
+    <div class="storereview-box">
+        <a href="javascript:PnSDK.close();" class="iconfont icon-return"><img src="../images/icon-return.png"></a>
+        <div class="sBox">
+            <p lang='en'>MSG_STOREREVIEW</p>
+            <button lang='en' onclick="onAccept()">MSG_STOREREVIEW_GOOD</button>
+            <button lang='en' class="no-good" onclick="onDenided()">MSG_STOREREVIEW_BAD</button>
+        </div>
+    </div>
+</div>
+
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+	
+    let global_params = {nickname: '评分玩家'};
+    function onAccept() {
+		window.ta.track('pnsdk_store_review', { action: 'accept' });
+
+        PnSDK.close();
+        PnSDK.storereview();
+		PnSDK.event('dupstorereview');
+    }
+
+    function onDenided() {
+		window.ta.track('pnsdk_store_review', { action: 'denided' });
+
+        if(PnSDKConnector.platform == 'ios') {
+            goBugReport();
+            return;
+        }
+
+        PnSDK.get("jwt", "", true).then(jwt => {
+            if (!jwt) { 
+                goBugReport();
+                return;
+            }
+
+            try {
+                let jwtData = PnSDKCommon.parseJwt(jwt);
+                if (jwtData.stg && jwtData.stg.indexOf('grv') != -1) {
+                    goGoogleStore();
+                    return;            
+                }
+
+                goBugReport();                
+            } catch (error) {
+                PnSDK.log("parseJwt failed: " + error);
+                goBugReport();
+            }
+        }).catch(err => {goBugReport();});
+    }
+
+    function goBugReport() {
+        getHost('custom').then(host => {
+            // PnSDK.params().then(params => {
+                let url = host + (host.includes("?") ? '&' : '?') + PnSDKCommon.serialize(global_params) + '#enable_close_btn';
+                PnSDK.open(url, 301);
+            // });
+
+        }).catch(() => { PnSDK.close(); });
+    }
+
+    function goGoogleStore() {
+        PnSDK.params().then(params => {
+            let url = 'market://details?id=' + params['bundleid'];
+            PnSDK.open(url, 303);
+            PnSDK.close();
+        });
+    }
+
+    function getHost(page) {
+        return new Promise((resolve, reject) => {
+            PnSDK.get("config", null, true).then(config => {
+                if (!config) {
+                    reject();
+                    return;
+                }
+
+                if (!config['pages'] || !config['pages'][page]) {
+                    reject();
+                    return;
+                }
+
+                resolve(config['pages'][page]);
+            }).catch(() => { reject(); });
+        });
+    }    
+
+    function PnSDKEntrance(parameters) {
+        global_params = parameters;
+		// console.log(parameters);
+
+		if(parameters && parameters.direct) {
+			window.ta.track('pnsdk_store_review', { action: 'direct' });
+
+			PnSDK.close();
+			PnSDK.storereview();
+			PnSDK.event('dupstorereview');
+			return;
+		}
+
+		window.ta.track('pnsdk_store_review', { action: 'show' });
+    }
+    
+    function PnSDKProceeBackNavigation() {
+        PnSDK.close();
+    }
+
+</script>
+
+</html>

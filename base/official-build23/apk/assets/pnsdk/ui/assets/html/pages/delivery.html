@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+    <title>delivery</title>
+    <link rel="stylesheet" href="../css/style.css" />
+	<script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body onclick="clickToClose();"  ondragstart="return false">
+    <div class="bg"></div>
+    <div class="container">
+        <div class="rechargeBox" style="display: none">
+            <a class="close" href="javascript:;" onclick="cancel()"></a>
+            <h2>选择充值方式</h2>
+            <ul class="payBtn">
+                <li><a href="javascript:;" onclick="billingProduct('weixin')"><img src="../images/btn_wechat.png"></a>
+                </li>
+                <li><a href="javascript:;" onclick="billingProduct('alipay')"><img src="../images/btn_alipay.png"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+	document.body.addEventListener('touchstart', function () { });
+
+    let allow_exit = false;
+    let global_delivery = null;
+    let auto_close_timer = null;
+	let g_jwt = null;
+	let g_config = null;
+	let g_static_config = null;
+	let g_ipa_mode = '';
+	let g_uuid = '';
+	let g_params = null;
+	let g_current_action = '';
+	let g_pending_product_id = '';
+
+    function beginAutoClose() {
+        auto_close_timer = setTimeout(() => { abnormailClose(""); }, 45 * 1000);
+    }
+
+    function endAutoClose() {
+        if(auto_close_timer) {
+            clearTimeout(auto_close_timer);
+            auto_close_timer = null;
+        }
+    }
+
+    function clickToClose() {
+        if (allow_exit) {
+            PnSDK.close();
+        }
+    }
+
+    function abnormailClose(msg, notify) {
+        if (msg) {
+            PnSDK.toast(String(msg));
+        }
+
+        setTimeout(() => { PnSDK.close(); }, 100);
+        PnSDK.wait("", 0);
+        PnSDK.notify("PnSDKPaymentNotification", notify);
+    }
+
+    function submitTransaction(delivery, orderid, transaction, product) {
+
+        PnSDK.wait("", 0);
+		if(!transaction.receipt) {
+			push_trace({}, 'finishSubsTransaction');
+			notify = { productid: delivery.product, nonce: delivery.nonce, orderid: orderid, transactionid: transaction.transactionid };
+			abnormailClose('', notify);
+			return;
+		}
+
+		let currency = '';
+		let price = 0;
+		if(product) {
+			currency = product.currency || '';
+			price = product.price || 0;
+		}
+
+        PnImpl.reqSubmit(orderid, transaction.transactionid, transaction.receipt, delivery.paytype, currency, price).then(data => {
+			push_trace({'response': data}, 'submit');
+            let notify = {};
+
+            if (data.code == 0 || data.finish == 1) {
+                notify = { productid: delivery.product, nonce: delivery.nonce, orderid: orderid, transactionid: transaction.transactionid };
+				push_trace({}, 'finishTransaction');
+                PnSDK.finishTransaction(delivery.product, transaction.transactionid, transaction.purchasetoken || '', data.amount || 0, data.currency || '');
+                allow_exit = true;
+
+                let event = delivery.product.replace(/pnsdk_\d+\./g, '');
+                PnSDK.event('pid_' + event.replace(/\./g, '_'));
+
+                PnSDK.event("stdtransaction");
+                // window.ta.track('pnsdk_evt_transaction', {product: delivery.product, price: data.amount || 0});
+            }
+
+			if(g_pending_product_id) {
+				// 需要先处理掉单
+				// abnormailClose("MSG_LOADING_PAYMT_RETRY", notify);
+				abnormailClose('', notify);
+
+				let productid = g_pending_product_id.replace(/pnsdk_\d+\./g, '');
+				PnSDK.notify("PnSDKRequestPaymentNotification", productid);
+
+				push_trace({'response': productid}, 'PnSDKRequestPaymentNotification');
+				PnSDK.toast("MSG_LOADING_PAYMT_RETRY");
+				return;
+			}
+
+	        abnormailClose('', notify);
+        }).catch(error => {
+			push_trace({'error': String(error)}, 'submit');
+            abnormailClose(error);
+        });
+    }
+
+    function PnSDKEntrance(delivery) {
+		// PnSDK.log('PnSDKEntrance', JSON.stringify(delivery));
+
+		g_uuid = PnSDKCommon.uuid();
+		global_delivery = delivery;
+
+		Promise.all([PnSDK.isAaVerified(), PnSDK.get("config", null, false), PnSDK.get("config", null, true), PnSDK.get("jwt", "", true), PnSDK.get("privateIPAMode", "", false), PnSDK.params()]).then(data => {
+			let isAaVerified = data[0];
+			g_config = data[1];
+			// g_static_config = data[2];
+			g_static_config = PnSDKCommon.global.config || data[2];
+			// console.log("Global config", JSON.stringify(g_static_config));
+			g_jwt = data[3];
+			g_ipa_mode = data[4];
+			g_params = data[5];
+
+            if (!isAaVerified) {
+                PnSDK.openAntiAddictionDialog(true).then(() => { abnormailClose(""); }).catch(error => abnormailClose(error));
+                return;
+            }
+
+            delivery.product = delivery.product.replace(/pnsdk_\d+\./g, '');
+			if (g_config['pid_prefix'] && g_config['pid_prefix'] != '') {
+				delivery.product = g_config['pid_prefix'] + delivery.product;
+			}
+
+			androidSelectProvider(delivery).then(done => {
+				if (done) { return; }
+
+				// console.log('PnSDK Pay Debug 1', JSON.stringify(delivery));
+
+				// global_delivery.type = 'weixin';
+				// global_delivery.paytype = 'weixin';
+				// PnSDK.save('PrivateQRCodeDelivery', global_delivery, false);
+				// window.location.href = 'qrcode_delivery.html';
+				// return;
+
+				PnSDK.wait("MSG_LOADING_CREATE_ORDER", 60);
+				try {
+					processPendingTransaction(delivery, false).then(done => {
+						if (done) { return; }
+
+						// console.log('PnSDK Pay Debug 2', JSON.stringify(delivery));
+
+						beginAutoClose();
+						if (g_ipa_mode == "DROP") {
+							delivery.mode = "testerror";
+						}
+
+						PnSDK.getProduct(delivery.product).then(product => {
+							let currency = (product && product.currency) || '';
+							if (product) {
+								push_trace({'response': JSON.stringify(product)}, 'getProduct');
+							}
+							// console.log('PnSDK Pay Debug 3', JSON.stringify(product));
+
+							PnSDK.reqOrder(delivery, currency).then(data => {
+								// console.log('PnSDK Pay Debug 4', JSON.stringify(data));
+								endAutoClose();
+								push_trace({'delivery': JSON.stringify(delivery), 'response': data}, 'reqOrder');
+								if (!data || !data.orderid) {
+									if(data.recall) {
+										PnSDK.save('PrivatePendingDelivery', delivery, false);
+									}
+
+									if(data.code == 0) {
+										abnormailClose('', {productid: delivery.product, nonce: delivery.nonce, orderid: '', transactionid: ''});
+										return;
+									}
+
+									if(data.code >= 301 && data.code < 310) {
+										// 不发通知, 一些游戏因为取消后再成功,导致无法直接游戏内到账
+										setTimeout(() => { PnSDK.close(); }, 100);
+										PnSDK.wait("", 0);
+									} else {
+										abnormailClose('');
+									}
+									return;
+								}
+
+								if (!product) {
+									push_trace({'error': 'ERROR_PRODUCT'}, 'getProduct');
+									abnormailClose(window.lang.translate("ERROR_PRODUCT", null, '"' + delivery.product + '"'));
+									return;
+								}
+
+								PnSDK.wait("MSG_WAITING_WITH_PAY", 60);
+								PnSDK.pay(delivery.product).then(transaction => {
+									push_trace({'response': transaction}, 'pay');
+									if (transaction) {
+										submitTransaction(delivery, data.orderid, transaction, product);
+										return;
+									}
+
+									abnormailClose('');
+								}).catch(error => {
+									console.error(error);
+									push_trace({'error': String(error)}, 'pay');
+									endAutoClose();
+									abnormailClose("");
+									return;
+								});
+
+							}).catch(error => {
+								console.error(error);
+								push_trace({'error': String(error)}, 'reqOrder');
+								abnormailClose("");
+								return;
+							});
+						}).catch(error => {
+							console.error(error);
+							push_trace({'error': String(error)}, 'getProduct');
+							abnormailClose("");
+							return;
+						});
+					}).catch(error => {
+						console.error(error);
+						push_trace({'error': String(error)}, 'processPendingTransaction');
+						abnormailClose(error);
+						return;
+					});
+				} catch (error) {
+					console.error(error);
+					push_trace({'error': String(error)});
+					abnormailClose(error);
+				}
+			}).catch(error => {
+				console.error(error);
+				push_trace({'error': String(error)});
+				abnormailClose(error);
+				return;
+			});
+
+		}).catch(error => {
+			console.error(error);
+			abnormailClose(error);
+			return;
+		});
+    }
+
+    function cancel() {
+        abnormailClose('');
+    }
+
+    function billingProduct(type) {
+        return new Promise((resolve, reject) => {
+
+			PnSDK.wait("MSG_WAITING_WITH_PAY", 60);
+
+            $(".payBtn a").addClass("disable");
+            setTimeout(function () {
+                $(".payBtn a").removeClass("disable");
+            }, 3000);
+
+			if (g_ipa_mode == "sandbox") {
+				// 用户中心测试页开启沙盒模式
+				global_delivery.mode = "sandbox";
+			}
+
+			try {
+				global_delivery.paytype = type;
+				beginAutoClose();
+				PnSDK.reqOrder(global_delivery, '').then(data => {
+					PnSDK.wait("", 0);
+					push_trace({'delivery': JSON.stringify(global_delivery), 'response': data}, 'reqOrder');
+					endAutoClose();
+
+					if (data && data.orderid) {
+						PnSDK.wait("MSG_WAITING_WITH_PAY", 60);
+
+						let info = { provider: type, orderid: data.orderid, info: data.data, price: data.amount, mode: global_delivery.mode, nonce: global_delivery.nonce };
+						PnSDK.pay(global_delivery.product, info).then(() => {
+							push_trace({'response': data}, 'pay');
+							abnormailClose('', {productid: global_delivery.product, nonce: global_delivery.nonce, orderid: data.orderid, transactionid: data.orderid});
+							resolve();
+						}).catch(error => { 
+							if(error == 'REQUEST_NATIVE') {
+								PnSDK.wait("", 0);
+
+								global_delivery.type = type;
+								global_delivery.paytype = type;
+								PnSDK.save('PrivateQRCodeDelivery', global_delivery, false);
+								window.location.href = 'qrcode_delivery.html';
+								return;
+							}
+
+							push_trace({'error': String(error)}, 'pay');
+							reject(error); 
+						});
+
+						return;
+					}
+
+					if (!data || !data.orderid) {
+						if(data.recall) {
+							PnSDK.save('PrivatePendingDelivery', global_delivery, false);
+						}
+
+						if(data.code == 0) {
+							abnormailClose('', {productid: global_delivery.product, nonce: global_delivery.nonce, orderid: '', transactionid: ''});
+						} else {
+							abnormailClose('');
+						}
+
+						resolve();
+					}
+				}).catch(error => { 
+					push_trace({'error': String(error)}, 'reqOrder');
+					endAutoClose(); 
+					reject(error); 
+				});
+
+			} catch (error) {
+				endAutoClose();
+				reject(error);
+			}
+
+        });
+    }
+
+    function androidSelectProvider(delivery) {
+		// console.log('androidSelectProvider', delivery);
+        return new Promise((resolve, reject) => {
+			let jwtData = PnSDKCommon.parseJwt(g_jwt);
+			if (jwtData.stg && jwtData.stg.indexOf('dta') != -1) {
+				console.log('androidSelectProvider DTA!!!!');
+				resolve(true);
+
+				// 防沉迷直冲需要传入CNY
+				PnSDK.reqOrder(delivery, 'CNY').then(data => {
+					let notify = { productid: delivery.product, nonce: delivery.nonce, orderid: data.orderid, transactionid: data.orderid };
+					abnormailClose(data.msg, notify);
+				}).catch(error => {
+					abnormailClose("");
+					return;
+				});                    
+
+				return;
+			}
+
+			// if (PnSDK.platform != 'android') {
+			// 	resolve(false);
+			// 	return;
+			// }
+
+			
+			if (g_static_config['recharges'] && g_static_config['recharges']['types']) {
+				console.log('androidSelectProvider 2');
+				if (g_static_config['recharges']['types'].length > 1) {
+					$('.rechargeBox').show();
+
+					resolve(true);
+					return;
+				}
+				
+				if (g_static_config['recharges']['types'].length == 1) {
+					if (g_static_config['recharges']['types'][0] == 'web') {
+						PnSDK.log('recharges: web');
+						PnSDK.open(g_static_config['pages']['delivery'] + (g_static_config['pages']['delivery'].includes("?") ? '&' : '?') + PnSDKCommon.serialize(delivery), 301);
+
+						resolve(true);
+						return;
+					}
+
+					if (g_static_config['recharges']['types'][0] == 'googlepc') {
+						PnSDK.log('recharges: googlepc');
+						window.location.href = 'google_delivery.html?' + PnSDKCommon.serialize(delivery);
+
+						resolve(true);
+						return;
+					}
+
+					billingProduct(g_static_config['recharges']['types'][0]).then(() => {
+						PnSDK.log('recharges: default');
+						resolve(true);
+					}).catch(error => {
+						reject(error);
+						return;
+					});
+
+
+					return;
+				}
+			}
+
+			resolve(false);
+        });
+    }
+
+    function processPendingTransaction(delivery) {
+        return new Promise((resolve, reject) => {
+            PnSDK.getPendingTransactions().then(transactions => {
+				push_trace({'response': transactions}, 'getPending');
+                if (!transactions || transactions.length == 0) {
+                    resolve(false);
+                    return;
+                }
+
+				let pending_transaction = null;
+				transactions.forEach(transaction => {
+					if (transaction.productid != delivery.product) {
+						g_pending_product_id = transaction.productid;
+
+						return;
+
+						// 需要先处理掉单
+						// abnormailClose("MSG_LOADING_PAYMT_RETRY");
+
+						// let productid = transaction.productid.replace(/pnsdk_\d+\./g, '');
+						// PnSDK.notify("PnSDKRequestPaymentNotification", productid);
+
+						// push_trace({'response': productid}, 'PnSDKRequestPaymentNotification');
+						// // PnSDK.wait("MSG_LOADING_PAYMT_RETRY", 60);
+						// resolve(true);
+						// return;
+					}
+
+					pending_transaction = transaction;
+				});
+
+				if(!pending_transaction) {
+					resolve(false);
+					return;
+				}
+
+				g_pending_product_id = '';
+
+                beginAutoClose();				
+				delivery.mode = 'fill';
+                PnImpl.reqOrder(delivery, '').then(data => {
+					push_trace({'delivery': JSON.stringify(delivery), 'response': data}, 'reqOrder');
+                    endAutoClose();
+
+                    if (data && data.orderid) {
+						// 暂时不处理掉单的价格
+                        submitTransaction(delivery, data.orderid, pending_transaction, null);
+                        resolve(true);
+                        return;
+                    }
+
+                    abnormailClose('');
+                    resolve(true);
+                    return;
+                }).catch(error => {
+					push_trace({'error': String(error)}, 'reqOrder');
+                    endAutoClose();
+                    reject(error);
+                    return;
+                });
+            }).catch(error => {
+				push_trace({'error': String(error)}, 'getPending');
+                reject(error);
+                return;
+            });
+        });
+    }
+
+	function push_trace(data, action) {
+		if(!action && !data) {
+			return;
+		}
+		// PnSDK.log("push_trace", action, g_ipa_mode, data);
+		
+		if (g_ipa_mode && g_ipa_mode != "") {
+			return;
+		}
+
+		if(action) {
+			g_current_action = action;
+		}
+
+		let jwtData = PnSDKCommon.parseJwt(g_jwt);
+		if (!jwtData.stg || jwtData.stg.indexOf('plog') == -1) {
+			return;
+		}
+
+		data['uuid'] = g_uuid;
+		data['action'] = g_current_action;
+		data['uid'] = jwtData['uid'];
+		data['appid'] = jwtData['appid'];
+		data['guid'] = jwtData['guid'];
+		data['product'] = global_delivery.product;
+		data['type'] = global_delivery.paytype;
+		data['l'] = g_params['l'];
+		data['bundleid'] = g_params['bundleid'];
+		data['hashkey'] = g_params['hashkey'];
+		data['vname'] = g_params['vname'];
+		data['vcode'] = g_params['vcode'];
+		data['os'] = g_params['os'];
+		data['dev'] = g_params['dev'];
+		data['sys'] = PnSDKConnector.platform;
+		data['sdkver'] = g_params['sdkver'];
+
+		let url = 'https://sls.17995api.com/payment/trace.php';
+		PnSDK.log(url, JSON.stringify(data));
+
+		try {
+			fetch(url, {
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/x-www-form-urlencoded',
+				},
+				method: "POST",
+				body: JSON.stringify(data),
+			}).then().catch(err => {
+				PnSDK.log("Trace Error ", err.toString());
+			});
+		} catch(err) {
+			PnSDK.log("Trace exception ", err.toString());
+		}           		
+	}
+</script>
+
+</html>
+
+<!--
+	getPending
+	reqOrder
+	getProduct
+	pay
+	submit
+	finishTransaction
+-->

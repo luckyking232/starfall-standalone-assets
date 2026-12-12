@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body>
+
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+	function PnSDKEntrance(parameters) {
+		Promise.all([PnSDK.get("jwt", null, true), PnSDK.get('lastAlive', 0, true)]).then(data => {
+			let jwt = data[0];
+			if(!jwt) {
+				PnSDK.close();
+				return;
+			}
+
+			let lastAlive = data[1];
+			let config = PnSDKCommon.global.config;
+
+			if (!lastAlive) {
+				lastAlive = 0;
+			}
+
+			let now = new Date().getTime();
+			let interval = 6 * 3600;
+			if (config.alive) {
+				interval = Math.max(config.alive.seconds || 6 * 3600, 5 * 60);
+			}
+
+			// PnSDK.log("now:" + now  / 1000 + ' last:' + data / 1000 + ' x:' + (now - data) / 1000 + ' interval:' + interval);
+			if ((now - lastAlive) / 1000 < interval) {
+				PnSDK.close();
+				return;
+			}
+
+			PnSDK.save('lastAlive', now, true);
+			PnImpl.reqAlive().then(() => {
+				PnSDK.close();
+			}).catch(error => {
+				PnSDK.close();
+			});
+
+		}).catch(error => {
+			PnSDK.close();
+		});
+	}
+</script>
+
+</html>

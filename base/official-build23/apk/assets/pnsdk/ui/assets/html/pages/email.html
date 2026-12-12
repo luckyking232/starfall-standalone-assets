@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" />
+	<title>email</title>
+	<!-- <link rel="stylesheet" href="../css/style.css" /> -->
+	<link rel="stylesheet" href="../css/intlTelInput.css" />
+	<script src="../../js/PnSDK-Internal.js?7"></script>
+	<script src="../../js/public/intlTelInput.js"></script>
+
+	<style>
+		input::placeholder {
+			color: #ccc;
+		}
+	</style>
+</head>
+
+<body class="unselectable" ondragstart="return false" style="display: none;">
+	<div class="bg"></div>
+	<div class="container">
+		<!--login-->
+		<div class="login-box" style="display: block">
+			<a href="javascript:dyCheck();">
+				<h2 class="title"><img lang="en" data-lang-token="LOGO" src="../images/logo-en.svg"></h2>
+			</a>
+			<div class="sms-box">
+				<ul>
+					<li class="border"><input id="email" class="email" type="email" placeholder="Email"
+							oninput="validateEmail()" /></li>
+					<li class="border"><input class="ivu-input" lang="en"
+							placeholder='INPUTE_CODE' type="number" id="code"
+							maxlength="8" required="" /><button class="ivu-btn" onclick="send();" lang="en"
+							data-lang-token="GET_CODE" style="color: gray;cursor:not-allowed" disabled></button>
+						<p class="tips" style="display:none"></p>
+					</li>
+
+					<li><button class="btn-submit" onclick="clickButton();" lang="en" data-lang-token="LOGIN"></button>
+						<p class="submit-tips" style="display:none" lang="en" data-lang-token="ERROR_GOOGLE_12502"></p>
+					</li>
+
+				</ul>
+				<p class="return"><a href="javascript:back();"><img src="../images/btn-return.png"></a></p>
+			</div>
+		</div>
+	</div>
+</body>
+
+<script language="javascript">
+	var email = $('#email').val();
+	if (isValidEmail(email)) {
+		$('.ivu-btn').css({ "color": "", "cursor": "" });
+		$(".ivu-btn").prop('disabled', false);
+		ivuBtn();
+	}
+
+	$(document).ready(function () {
+		var clickCount = 0;
+		var timer;
+
+		$(".btn-submit").click(function () {
+			clearTimeout(timer);
+
+			clickCount++;
+
+			if (clickCount >= 3) {
+				$(".btn-submit").prop("disabled", true);
+				$(".submit-tips").show();
+				setTimeout(function () {
+					$(".btn-submit").prop("disabled", false);
+					$(".submit-tips").hide();
+					clickCount = 0;
+				}, 30000);
+			} else {
+				timer = setTimeout(function () {
+					clickCount = 0;
+				}, 5000);
+			}
+		});
+	});
+
+	PnSDKConnector.loadScripts();
+
+	let bind_mode = false;
+	function PnSDKEntrance(parameters) {
+		$("#code").attr('placeholder', window.lang.translate("INPUTE_CODE"));
+		
+		let auto_show_body = true;
+		// PnSDK.log('PnSDKEntrance:', JSON.stringify(parameters), parameters.extra, parameters && parameters.extra == 'bind', parameters.extra == 'bind');
+		bind_mode = (parameters && parameters.extra == 'bind') || PnSDKCommon.GetQueryString('bind');
+		if (bind_mode) {
+			if (PnSDKConnector.IsPC()) {
+				auto_show_body = false;
+				var link = document.createElement("link");
+				link.href = PnSDKConnector.env.assetURL + 'html/css/style_pc_bind.css' + PnSDKConnector.env.version;
+				link.rel = "stylesheet";
+				link.id = 'pnsdk_style_pc_bind';
+
+				link.onload = function () {
+					if ((!this.readyState) || this.readyState == "loaded") {
+						$('body').show();
+					}
+				}
+
+				document.body.appendChild(link);
+			}
+
+			PnSDK.log('bind_mode:', bind_mode);
+			$('.btn-submit').data('lang-token', 'BIND');
+
+			var bind_text = window.lang.translate("BIND");
+			$('.btn-submit').html(bind_text);
+		}
+
+		$('#email').focus();
+		PnSDK.get("privateEmail", '', true).then((result) => {
+			if (result) {
+				$('#email').val(result);
+				validateEmail();
+			};
+		});
+
+		if (auto_show_body) {
+			$('body').show();
+		}
+
+	}
+
+	function login() {
+
+		let email = $('#email').val();
+
+		PnSDK.params().then(params => {
+			$(".tips").fadeOut();
+			params['code'] = $('#code').val();
+
+			if (params['code'].length == 0) {
+				$(".tips").html('');
+				$(".tips").fadeIn();
+				return;
+			}
+
+			params['openid'] = email;
+			params['email'] = email;
+			params['provider'] = 'email';
+
+			let api = 'api/login';
+			if (!bind_mode) {
+				PnSDK.saveLastAPI("api/login", params);
+			} else {
+				api = 'api/bind';
+			}
+			PnSDK.reqPost(api, params).then(data => {
+				PnSDK.wait("", 0);
+
+				if (data.msg) {
+					PnSDK.save("lastLoginMsg", data.msg, true);
+				}
+
+				if (data.jwt) {
+					PnSDK.save("provider", params['provider'], true);
+					PnSDK.procLogin(data.code).then(() => {
+
+						if (data.code == 301) {
+							return;
+						}
+
+						if (data.code >= 400) {
+							back();
+							return;
+						}
+
+						PnSDK.save("privateEmail", email, true);
+						PnSDK.close();
+					});
+				} else {
+					$(".tips").removeClass('tips-black');
+					$(".tips").html(data.msg);
+					$(".tips").fadeIn();
+
+					if (data.code == 0) {
+						PnSDK.close();
+					}
+					return;
+				}
+
+			}).catch(error => {
+				PnSDK.wait("", 0);
+			});
+		});
+	}
+
+
+	function bind() {
+		let email = $('#email').val();
+
+		PnSDK.params().then(params => {
+			$(".tips").fadeOut();
+			params['code'] = $('#code').val();
+
+			if (params['code'].length == 0) {
+				$(".tips").html('');
+				$(".tips").fadeIn();
+				return;
+			}
+
+			params['openid'] = email;
+			params['email'] = email;
+			params['provider'] = 'email';
+
+			PnSDK.reqPost('api/bind', params).then(data => {
+				PnSDK.wait("", 0);
+
+				if (data.code != 0) {
+					$(".tips").removeClass('tips-black');
+					$(".tips").html(data.msg);
+					$(".tips").fadeIn();
+					return;
+				}
+
+				PnSDK.save("privateEmail", email, true);
+				PnSDK.close();
+			}).catch(error => {
+				PnSDK.wait("", 0);
+			});
+		});
+	}
+
+	function send() {
+		window.sdk.autoShowTerm('email.send').then(() => {
+			PnSDK.params().then(params => {
+				let email = $('#email').val();
+
+				params['provider'] = 'email';
+				params['email'] = email;
+
+				PnSDK.reqPost('api/send', params, true).then(data => {
+					PnSDK.wait("", 0);
+					if (data.ret == 0) {
+						$(".tips").html(window.lang.translate("SEND_EMAIL_CODE"));
+						$(".tips").addClass('tips-black');
+						$(".tips").fadeIn();
+						PnSDK.save("privateEmail", email, true);
+						return;
+					}
+					else {
+						$(".tips").removeClass('tips-black');
+						$(".tips").html(data.msg);
+						$(".tips").fadeIn();
+						return;
+					}
+
+				}).catch(error => {
+					PnSDK.wait("", 0);
+				});
+			});
+		});
+	}
+
+	function back() {
+		if (bind_mode) {
+			if (PnSDKConnector.platform == 'ios') {
+				history.back();
+			} else {
+				PnSDK.close();
+			}
+		} else {
+			PnSDK.homepage();
+		}
+	};
+
+	function clickButton() {
+
+		if (bind_mode) {
+			bind();
+		} else {
+			login();
+		}
+	}
+
+	function isValidEmail(email) {
+		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+	}
+
+	function ivuBtn() {
+		$(".ivu-btn").click(function () {
+			var countdown = 60; // 倒计时秒数
+			$(this).prop('disabled', true); // 禁用按钮
+			$(this).css({ "color": "gray", "cursor": "not-allowed" });// 设置禁用样式
+			$(this).text(countdown + "s"); // 设置初始文本
+			$("#email").prop('disabled', true);//禁用按钮input
+
+			var interval = setInterval(function () {
+				countdown--;
+				if (countdown > 0) {
+					$(".ivu-btn").text(countdown + "s"); // 更新按钮文本
+				} else {
+					clearInterval(interval); // 清除定时器
+					$('.ivu-btn').css({ "color": "", "cursor": "" });// 清除禁用样式
+					$(".ivu-btn").text(window.lang.translate("GET_CODE")); // 恢复按钮文本
+					$(".ivu-btn").prop('disabled', false); // 启用按钮
+					$("#email").prop('disabled', false);//启用input
+				}
+			}, 1000); // 每隔一秒执行回调函数
+		});
+	}
+
+	function validateEmail() {
+		let email = $('#email').val();
+		if (isValidEmail(email)) {
+			$('.ivu-btn').removeAttr('disabled');
+			$('.ivu-btn').css({ "color": "", "cursor": "" });
+			ivuBtn();
+
+		} else {
+			$('.ivu-btn').attr('disabled', true);
+			$('.ivu-btn').css({ "color": "gray", "cursor": "not-allowed" });
+		}
+	}
+
+	function PnSDKProceeBackNavigation() {
+		back();
+	}
+
+</script>
+
+</html>

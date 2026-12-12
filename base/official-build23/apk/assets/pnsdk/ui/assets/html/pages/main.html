@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en" ontouchstart="" onmouseover="">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+	<title>login</title>
+	<script src="../../js/PnSDK-Internal.js?8"></script>
+	<script src="../../js/web/public/PnFBQ.js?7"></script>
+	<script src="../../js/public/qrcode.min.js"></script>
+
+	<script type="text/javascript">
+		let qrcode_timer = null;
+
+		PnSDKConnector.loadScripts();
+
+		function closeWaitBox() {
+			$(".wait-box").hide();
+			$(".login-box").fadeIn();
+		};
+		function confirmBox() {
+			window.sdk.autoShowTerm('guest').then(() => {
+				PnSDK.get("guestNotify", "", true).then(data => {
+					if (data) {
+						reqLogin('guest');
+						return;
+					}
+
+					if (PnSDKConnector.platform == 'ios') {
+						$(".confirm-box-ios").fadeIn();
+					} else {
+						$(".confirm-box-android").fadeIn();
+					}
+				});
+			});
+		};
+		function confirmFBBox() {
+			window.sdk.autoShowTerm('facebook').then(() => {
+				reqLogin('facebook'); 
+				// 23/10/10 蒲亚峰要求去掉
+				// PnSDK.get("fbNotify", "", true).then(data => {
+				// 	if (data) {
+				// 		reqLogin('facebook');
+				// 		return;
+				// 	}
+
+				// 	if (PnSDKConnector.platform == 'ios') {
+				// 		$(".confirm-box-fb-ios").fadeIn();
+				// 	} else {
+				// 		$(".confirm-box-fb-android").fadeIn();
+				// 	}
+				// });
+			});
+		};
+
+		function cancelBtn() {
+			$(".confirm-box").fadeOut();
+		};
+		function confirmBtn() {
+			PnSDK.save("guestNotify", 'yes', true);
+			$(".confirm-box").fadeOut();
+			reqLogin('guest');
+		};
+		function confirmFBBtn() {
+			PnSDK.save("fbNotify", 'yes', true);
+			$(".confirm-box").fadeOut();
+			reqLogin('facebook');
+		};
+
+	</script>
+</head>
+
+<body class="unselectable" ondragstart="return false">
+	<div class="bg"></div>
+	<div class="container">
+		<!--wait-->
+		<div class="wait-box" style="display:block">
+			<div class="sk-three-bounce">
+				<div class="sk-child sk-bounce1"></div>
+				<div class="sk-child sk-bounce2"></div>
+				<div class="sk-child sk-bounce3"></div>
+			</div>
+		</div>
+		<!--login-->
+		<div class="login-box" style="display:none">
+		</div>
+
+		<!-- qrcode-Box 为二维码容器 -->
+		<div class="qrcode-Box" style="display:none;">
+			<h2 class="title" lang="en" data-lang-token=""><img lang="en" data-lang-token="LOGO" src="../../html/images/logo-en.svg"></h2>
+
+			<a href="javascript:closeQR();" class="iconfont icon-return"><img src="../images/icon-return.png"></a>
+			
+			<p class="text QR-error-msg"><span style="color: red;" lang="en"
+					data-lang-token="QRCODE_LOGIN_EXP">QRCODE_LOGIN_EXP</span></p>
+			<div class="qrcode qrcode_div">
+				<span id="qrcode_content" class="qrcode_content"><img src="../images/qrcode.png"></span>
+				<p class="QR-Refresh" style="display:none;"><a href="javascript:;" class="QR-btn-refresh"><img
+							src="../images/Refresh.png"></a></p>
+			</div>
+			<p class="text"><strong lang="en" data-lang-token="QRCODE_LOGIN">QRCODE_LOGIN</strong><span lang="en"
+					data-lang-token="QRCODE_LOGIN_DESC">QRCODE_LOGIN_DESC</span></p>
+		</div>
+
+		<!--confirm-->
+		<div class="confirm-box confirm-box-android" style="display:none;">
+			<div class="confirm-mian">
+				<h2 lang="en" data-lang-token="ALERT_TITLE">ALERT_TITLE</h2>
+				<p lang="en" data-lang-token="GUESTLOGIN_MSG">GUESTLOGIN_MSG</p>
+				<ul>
+					<li><button lang="en" data-lang-token="CANCEL" onclick="cancelBtn()">CANCEL</button></li>
+					<li><button lang="en" data-lang-token="OK" onclick="confirmBtn()">OK</button></li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="confirm-box confirm-box-fb-android" style="display:none;">
+			<div class="confirm-mian">
+				<h2 lang="en" data-lang-token="ALERT_TITLE">ALERT_TITLE</h2>
+				<p lang="en" data-lang-token="FBLOGIN_MSG">FBLOGIN_MSG</p>
+				<ul>
+					<li><button lang="en" data-lang-token="CANCEL" onclick="cancelBtn()">CANCEL</button></li>
+					<li><button lang="en" data-lang-token="OK" onclick="confirmFBBtn()">OK</button></li>
+				</ul>
+			</div>
+		</div>
+
+
+		<!--confirm-->
+		<div class="confirm-box confirm-box-ios" style="display:none;">
+			<div class="confirm-mian confirm-mian-ios">
+				<h2 lang="en" data-lang-token="ALERT_TITLE">ALERT_TITLE</h2>
+				<p lang="en" data-lang-token="GUESTLOGIN_MSG">GUESTLOGIN_MSG</p>
+				<ul class="btnBox">
+					<li><button lang="en" data-lang-token="CANCEL" onclick="cancelBtn()">CANCEL</button></li>
+					<li><button lang="en" data-lang-token="OK" onclick="confirmBtn()">OK</button></li>
+				</ul>
+			</div>
+		</div>
+
+		<!--confirm-->
+		<div class="confirm-box confirm-box-fb-ios" style="display:none;">
+			<div class="confirm-mian confirm-mian-ios">
+				<h2 lang="en" data-lang-token="ALERT_TITLE">ALERT_TITLE</h2>
+				<p lang="en" data-lang-token="FBLOGIN_MSG">FBLOGIN_MSG</p>
+				<ul class="btnBox">
+					<li><button lang="en" data-lang-token="CANCEL" onclick="cancelBtn()">CANCEL</button></li>
+					<li><button lang="en" data-lang-token="OK" onclick="confirmFBBtn()">OK</button></li>
+				</ul>
+			</div>
+		</div>
+
+	</div>
+
+</body>
+
+<script language="javascript">
+	function reqLogin(provider) {
+		window.sdk.autoShowTerm(provider).then(() => {
+			PnSDK.save('privateEXITFlag', true, true);
+			if(PnSDKConnector.platform == 'web') {
+				PnSDKCommon.debug('click_' + provider);
+				if(provider == 'facebook') {
+					FB.init({
+						appId: PnSDKCommon.global.config.configs['facebook_appid'],
+						status: true,
+						xfbml: true,
+						version: 'v2.7'
+					});
+
+					FB.login(function (response) {
+						if (response.authResponse) {
+							PnSDKCommon.debug('facebook_ok2');
+							let profile = {'name': '', 'picture_url': ''};
+
+							// Promise.all([FB.api('/me', {fields: 'name'}), FB.api('/me/picture'), PnSDK.params()]).then(result => {
+							// 	console.log('facebook nickname:' + JSON.stringify(result[0]));
+							// 	if(result[0].name) {
+							// 		profile.name = result[0].name;
+							// 	}
+
+							// 	console.log('facebook picture:' + JSON.stringify(result[1]));
+							// 	if(result[1].picture && result[1].picture.data && result[1].picture.data.url) {
+							// 		profile.picture_url = result[1].picture.data.url;
+							// 	}
+
+							// 	PnSDK.save('profile', JSON.stringify(profile), true);
+
+							// 	console.log('Welcome!  Fetching your information.... ');
+							// 	params = result[2];
+							// 	params['provider'] = 'facebook';
+							// 	params['openid'] = response.authResponse.userID;
+
+							// 	PnSDK.saveLastAPI("api/login", params);
+							// 	PnSDK.reqPost('api/login', params).then(data => {
+							// 		PnSDKCommon.debug('facebook_login2');
+							// 		procLogin(provider, data);
+							// 	}).catch(error => { 
+							// 		PnSDKCommon.debug('facebook_lf2');
+							// 		console.error(error); 
+							// 	});
+
+							// });
+							// let called = false;
+							// FB.api('/me/picture?type=square&height=128&height=128', {}, function(response2) {
+							// 	if(called) {
+							// 		return;
+							// 	}
+
+							// 	called = true;
+								// console.log('facebook picture:' + JSON.stringify( response2));
+								// if(response2.picture && response2.picture.data && response2.picture.data.url) {
+								// 	profile.picture_url = response2.picture.data.url || '';
+								// }
+
+								FB.api('/me', {fields: 'name'}, function(response3) {
+									console.log('facebook nickname:' + response3.name);
+									profile.name = response3.name;
+									profile.picture_url =  'https://graph.facebook.com/' + response.authResponse.userID + '/picture?type=large';
+									
+									PnSDK.save('profile', JSON.stringify(profile), true);
+
+									console.log('Welcome!  Fetching your information.... ');
+									PnSDK.params().then(params => {
+										params['provider'] = 'facebook';
+										params['openid'] = response.authResponse.userID;
+
+										PnSDK.saveLastAPI("api/login", params);
+										PnSDK.reqPost('api/login', params).then(data => {
+											PnSDKCommon.debug('facebook_login2');
+											procLogin(provider, data);
+										}).catch(error => { 
+											PnSDKCommon.debug('facebook_lf2');
+											console.error(error); 
+										});
+									});
+								});
+                            // });
+
+						} else {
+							PnSDKCommon.debug('facebook_failed');
+							console.log('User cancelled login or did not fully authorize.');
+							// PnSDK.toast('1'+JSON.stringify(response));
+						}
+					}, { auth_type: 'reauthenticate' });					
+
+					return;
+				}
+
+				if(provider == 'apple') {
+					PnSDK.getPassportHost().then(host => {
+						window.windowRef = window.open(window.location.protocol + "//" + window.location.host + "/" + 'assets/html/pages/web_apple_auth.html'
+							+ PnSDKConnector.env.version + '&appid=' + encodeURIComponent(PnSDKCommon.global.params['appid']) + '&bundleid=' + encodeURIComponent(PnSDKCommon.global.config.configs['apple_identifier'])+ '&host=' + encodeURIComponent(host), '_blank');
+					});
+
+					return;
+				}
+
+				if (provider == 'google') {
+					window.windowRef = window.open(PnSDKConnector.env.assetURL + 'html/pages/web_google_auth.html'
+						+ PnSDKConnector.env.version + '&appid=' + encodeURIComponent(PnSDKCommon.global.params['appid']) + '&google_client_id=' + encodeURIComponent(PnSDKCommon.global.config.configs['google_client_id']), '_blank');
+
+					// window.windowRef = window.open(window.location.protocol + "//" + window.location.host + "/" + 'assets/html/pages/web_google_auth.html'
+					// 	+ PnSDKConnector.env.version + '&appid=' + encodeURIComponent(PnSDKCommon.global.params['appid']) + '&google_client_id=' + encodeURIComponent(PnSDKCommon.global.config.configs['google_client_id']), '_blank');
+					return;
+				}			
+
+				if (provider == 'taptap') {
+					window.windowRef = window.open(PnSDKConnector.env.assetURL + 'html/pages/web_tap_auth.html'
+						+ PnSDKConnector.env.version + '&l=' + encodeURIComponent(PnSDKCommon.global.params['l']) + '&appid=' + encodeURIComponent(PnSDKCommon.global.params['appid']) + '&region=' + encodeURIComponent(PnSDKCommon.global.config.configs['tap_region'] || 'cn'), '_blank');
+					// window.windowRef = window.open(window.location.protocol + "//" + window.location.host + "/" + 'assets/html/pages/web_tap_auth.html'
+					// 	+ PnSDKConnector.env.version + '&l=' + encodeURIComponent(PnSDKCommon.global.params['l']) + '&appid=' + encodeURIComponent(PnSDKCommon.global.params['appid']) + '&region=' + encodeURIComponent(PnSDKCommon.global.config.configs['tap_region'] || 'cn'), '_blank');
+					return;
+				}			
+
+				if(provider == 'sms') {
+					PnSDK.open(PnSDKConnector.env.assetURL + 'html/pages/sms.html' + PnSDKConnector.env.version, 301);
+					return;
+				}
+
+				if(provider == 'email') {
+					PnSDK.open(PnSDKConnector.env.assetURL + 'html/pages/email.html' + PnSDKConnector.env.version, 301);
+					return;
+				}
+			}
+
+
+			if(PnSDKConnector.platform == 'android') {
+				PnSDK.save('privateEXITFlag', false, true);
+			}
+
+			return new Promise((resolve, reject) => {
+				window.ta.timeEvent('pnsdk_login_with_provider', { provider: provider });
+				PnSDK.reqLogin(provider).then(data => {
+					PnSDK.log('PnSDK.reqLogin', data);
+					window.ta.track('pnsdk_login_with_provider', { provider: provider });
+
+					if(data) {
+						procLogin(provider, data);
+						resolve();
+					}
+				}).catch(error => {
+					window.ta.track('pnsdk_login_with_provider', { provider: provider, error: error.toString()});
+
+					PnSDK.log('PnSDK.reqLogin err', JSON.stringify(error));
+					PnSDK.wait("", 0);
+					reject();
+				});
+			});
+		});
+	}
+
+	function procLogin(provider, data) {
+		PnSDKCommon.debug('proclogin');
+		PnSDK.wait("", 0);
+		if (data.msg) {
+			PnSDK.save("lastLoginMsg", data.msg, true);
+		}
+
+		if (data.jwt) {
+			PnSDK.save("provider", provider, true);
+			let jwtData = PnSDKCommon.parseJwt(data.jwt);
+			PnSDK.procLogin(data.code).then(() => {
+				PnSDK.close();
+			});
+		}
+	}
+
+	function shouldShowTerm() {
+		let config = PnSDKCommon.global.config;
+		if (PnSDKConnector.platform != 'web') {
+			if (config && config['notification'] && config['notification']['reserves']) {
+				PnSDK.get("privateNR", '', true).then(nr => {
+					if (nr) {
+						return;
+					}
+
+					config['notification']['reserves'].forEach(n => {
+						let d = new Date();
+						d.setDate(d.getDate() + n['days']);
+						let date = [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-');
+						PnSDK.setNotification(n['id'], date + ' ' + n['time'], n['title'], n['body']);
+					});
+					PnSDK.save("privateNR", 'yes', true);
+				});
+			}
+
+			if (config && config['pages'] && config['pages']['login']) {
+				let url = config['pages']['login'];
+				PnSDK.getPassportHost().then(host => {
+					url = url.replace('https://fasthost', host);
+					PnSDK.open(url, 301);
+				});
+				return;
+			}
+		}
+
+		// if(PnSDKCommon.global.local_config['term_method'] && PnSDKCommon.global.local_config['term_method'] == 'luanch') {
+		// } else {
+			window.sdk.autoShowTerm();
+		// }
+		
+		// if (PnSDKConnector.platform == 'ios') {
+			// PnSDK.fcm(true);
+		// }
+
+		if(PnSDKCommon.global.config.schemes && PnSDKCommon.global.config.schemes.push) {
+			PnSDK.fcm(true);
+		}
+
+		processDelayOpen();
+	}
+
+	function processDelayOpen() {
+		PnSDK.get("privateDelayOpen", "", false).then(delayOpen => {
+			if (delayOpen) {
+				PnSDK.open(delayOpen.url, delayOpen.code);
+				PnSDK.save("privateDelayOpen", null, false);
+
+				if (delayOpen.code == 301) {
+					return;
+				}
+			}
+
+			quickLogin().then(() => {
+				autoSignIn();
+			});
+		});
+	}
+
+	function autoSignIn() {
+		PnSDK.get("jwt", "", true).then(jwt => {
+			if (!jwt) {
+				closeWaitBox();
+				return;
+			}
+
+			let jwtData = PnSDKCommon.parseJwt(jwt);
+			if (jwtData.vfp && jwtData.vfp >= (new Date().getTime() / 1000)) {
+				// 完成自动登录
+				PnSDK.save("privateSigned", true, false);
+				PnSDK.get("lastLoginMsg", "", true).then(msg => {
+					PnSDK.toast(msg);
+				});
+				PnSDKCommon.debug('login');
+				PnSDK.notify(PnSDKPassportNotification);
+				PnSDK.save('privateEXITFlag', false, true);
+
+				PnSDK.procLogin(0, jwtData).then(() => {
+					PnSDK.close();
+				});
+				return;
+			}
+
+			PnSDK.reqAuth().then(data => {
+				PnSDK.wait("", 0);
+				if (data.jwt) {
+					if (!data.msg) {
+						PnSDK.get('lastLoginMsg', '', true).then(msg => {
+							if (msg) {
+								PnSDK.toast(msg);
+							}
+						});
+					}
+
+					let jwtData = PnSDKCommon.parseJwt(data.jwt);
+					PnSDK.procLogin(data.code, jwtData).then(() => {
+						PnSDK.close();
+					});
+					return;
+				}
+
+				closeWaitBox();
+				if (data.code && data.code == 401) {
+					PnSDK.get("provider", "", true).then(provider => {
+						if (provider) {
+							reqLogin(provider);
+						}
+					});
+				}
+			}).catch(error => {
+				PnSDK.toast('' + error, { type: 'error' });
+				PnSDK.wait("", 0);
+
+				closeWaitBox();
+			});
+		});
+	}
+
+	function dyCheck() {
+		if (PnSDKConnector.platform == 'web') {
+			return;
+		}
+		
+		PnSDK.clipboard().then(key => {
+			if (key == 'Phoenix Chicken Dinner') {
+				reqCheck();
+				return;
+			}
+
+			if (key && key.length > 256) {
+				let data = atob(key);
+				if (data && data.startsWith("pnsdk://signin")) {
+					let jwt = data.replace("pnsdk://signin?", "");
+					if (!jwt) {
+						return;
+					}
+
+					PnSDK.save("jwt", jwt, true);
+					PnSDK.save("lastjwt", jwt, true);
+					autoSignIn();
+				}
+			}
+		});
+	}
+
+	function reqCheck() {
+		let params = PnSDKCommon.global.params;
+		let config = PnSDKCommon.global.local_config;
+		let checks = {};
+		checks = Object.assign(checks, config);
+
+		if (PnSDKConnector.platform == "android") {
+			checks['facebook_appid'] = params['facebook_appid'];
+		}
+
+		checks['appid'] = params['appid'];
+		checks['channel'] = params['channel'];
+		checks['vname'] = params['vname'];
+		checks['vcode'] = params['vcode'];
+		checks['deviceid'] = params['deviceid'];
+		checks['idfa'] = params['idfa'];
+
+		checks['appid'] = params['appid'];
+		checks['bundleid'] = params['bundleid'];
+		checks['dev'] = params['dev'];
+		checks['mem'] = 0;
+		checks['guid'] = params['guid'];
+		checks['oaid'] = params['oaid'];
+		checks['caid'] = params['caid'];
+		checks['afver'] = params['privateafver']; // appsflyer
+		checks['firver'] = params['privatefirver']; // firebase
+		checks['firmver'] = params['privatefirmsgver']; // firebase message
+		checks['fbver'] = params['privatefbver']; // facebook
+		checks['tapver'] = params['privatetapver']; // taptap
+
+		checks['providers'] = JSON.stringify(config['providers']);
+		checks['sys'] = PnSDKConnector.platform;
+		checks['jailbroken'] = params['jailbroken'];
+		checks['syslang'] = params['syslang'];
+		checks['fcmToken'] = params['fcmToken'];
+		checks['oneToken'] = params['oneToken'];
+		checks['deviceToken'] = params['privateDeviceToken'];
+		checks['hashkey'] = params['hashkey'];
+		checks['sdkver'] = params['sdkver'] + ' | v4.1';
+		checks['BDASignalManager'] = params['privateSupportBDA'] || 'Not Support';
+
+		checks['abilities'] = ['al', 'sb', 'nr', 'obf', 'op', 'db', 'qrpay', 'qr'];
+
+		let list = Object.keys(checks).map(key => encodeURIComponent(key) + '=' + encodeURIComponent(checks[key]));
+		let url = list.join('&');
+
+		PnSDK.open("https://apps.17995.com/dcheck4.php?" + url, 302);
+	}
+
+	function setupProviders() {
+		LoadProvierJS();
+		// AddGtag();
+
+		if(PnSDKConnector.platform == 'web') {
+			PnSDKCommon.debug('main_page');
+
+			// console.log(typeof(PnFBQ));
+			// if(PnFBQ) {
+			PnFBQ.init(PnSDKCommon.global.config.configs['facebook_pixel'] || '');
+			// } else {
+			// 	console.error("PnFBQ undefined");
+			// }			
+		}
+
+		let params = PnSDKCommon.global.params;
+		let config = PnSDKCommon.global.local_config;
+		let global_config = PnSDKCommon.global.config;
+
+		if (global_config['provider'] && global_config['provider']['main']) {
+			config.providers = global_config['provider'];
+		}
+
+		PnSDK.get("provider", "", true).then(last_provider => {
+			let btn_image = "../images/btn_bg.png";
+			let btn_class = "";
+			let l = params.l || 'en';
+
+			let main = [];
+			let sub = [];
+
+			if (Array.isArray(config.providers)) {
+				main = config.providers;
+			} else {
+				main = config.providers.main || [];
+				sub = config.providers.sub || [];
+			}
+
+			main2 = [];
+			sub2 = [];
+			for (var i = 0; i < main.length; i++) {
+				let provide = main[i];
+				if (provide == 'atauth') {
+					if (!params['supportATAuth'] || params['supportATAuth'] != 'yes') {
+						continue;
+					}
+				}
+
+				if (provide == 'wechat') {
+					if (PnSDKConnector.platform == 'ios') {
+						if (!params['supportWeChat'] || params['supportWeChat'] != 'yes') {
+							continue;
+						}
+					}
+				}
+
+				main2.push(main[i]);
+			}
+
+			let fbd = '';
+			if (main2.length == 0) {
+				if (PnSDKConnector.platform == 'ios') {
+					main = ['apple'];
+					fbd = 'apple';
+				}
+			} else {
+				main = main2;
+			}
+
+			for (var i = 0; i < sub.length; i++) {
+				let provide = main[i];
+				if (provide == fbd) {
+					continue;
+				}
+
+				if (provide == 'atauth') {
+					if (!params['supportATAuth'] || params['supportATAuth'] != 'yes') {
+						continue;
+					}
+				}
+
+				if (provide == 'wechat') {
+					if (PnSDKConnector.platform == 'ios') {
+						if (!params['supportWeChat'] || params['supportWeChat'] != 'yes') {
+							continue;
+						}
+					}
+				}
+
+				sub2.push(sub[i]);
+			}
+
+			if (main.length == 0) {
+				main = sub2[0];
+				sub2.pop();
+			}
+
+			sub = sub2;
+
+			// 主要登录方式
+			for (var i = 0; i < main.length; i++) {
+				let provide = main[i];
+
+				btn_image = "../images/btn_bg_on.png";
+				btn_class = "";
+				if (last_provider && last_provider == provide) {
+					btn_class = "on_block";
+
+				}
+
+				if (provide == 'twitter') {
+					$('.providers').html($('.providers').html() + `<li><a href="javascript:reqLogin('twitter');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img src="../images/btn_twitter-en.svg"></a></li>`);
+					continue;
+				}
+
+				if (provide == 'facebook') {
+					$('.providers').html($('.providers').html() + `<li><a onclick="confirmFBBox()" href="javascript:;"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img lang="en" data-lang-token="LoginFacebook" src=""></a></li>`);
+					continue;
+				}
+
+				if (provide == 'google') {
+					// if (PnSDKConnector.platform != 'android') {
+						$('.providers').html($('.providers').html() + `<li class="reqLoginGoogle"><a href="javascript:reqLogin('google');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img lang="en" data-lang-token="LoginGoogle" src=""></a></li>`);
+						// continue;
+					// }
+
+					// $('.providers').html($('.providers').html() + `<li><a id="SBGoogleAuth" href="javascript:reqLogin('google');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img lang="en" data-lang-token="LoginGooglePlay" src=""></a></li>`);
+					continue;
+				}
+
+				if (provide == 'huawei') {
+					$('.providers').html($('.providers').html() + `<li class="reqLoginHuawei"><a href="javascript:reqLogin('huawei');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img lang="en" data-lang-token="LoginHuawei" src=""></a></li>`);
+					continue;
+				}
+
+				if (provide == 'atauth') {
+					$('.providers').html($('.providers').html() + `<li><a href="javascript:reqLogin('atauth');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img src="../images/btn_atauth.svg"></a></li>`);
+					continue;
+				}
+
+				if (provide == 'ntauth') {
+					$('.providers').html($('.providers').html() + `<li><a href="javascript:reqLogin('ntauth');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img src="../images/btn_atauth.svg"></a></li>`);
+					continue;
+				}
+
+				if (provide == 'wechat') {
+					$('.providers').html($('.providers').html() + `<li><a href="javascript:reqLogin('wechat');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img src="../images/btn_weixin.svg"></a></li>`);
+					continue;
+				}
+
+				if (provide == 'taptap') {
+					$('.providers').html($('.providers').html() + `<li><a href="javascript:reqLogin('taptap');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img src="../images/btn_taptap-cn.svg"></a></li>`);
+					continue;
+				}
+
+				if (provide == 'qq') {
+					$('.providers').html($('.providers').html() + `<li><a href="javascript:reqLogin('qq');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img src="../images/btn_qq.svg"></a></li>`);
+					continue;
+				}
+
+				if (provide == 'sms') {
+					$('.providers').html($('.providers').html() + `<li><a href="javascript:reqLogin('sms');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img src="../images/btn_sms.svg"></a></li>`);
+					continue;
+				}
+
+				if (provide == 'email') {
+					$('.providers').html($('.providers').html() + `<li><a href="javascript:reqLogin('email');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img lang="en" data-lang-token="LoginEmail" src=""></a></li>`);
+					continue;
+				}
+
+				if (PnSDKConnector.platform == 'web') {	
+					if (provide == 'apple') {
+						$('.providers').html($('.providers').html() + `<li><a href="javascript:reqLogin('apple');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img lang="en" data-lang-token="LoginApple" src=""></a></li>`);
+						continue;
+					}
+				}
+
+				if (provide == 'guest') {
+					$('.providers').html($('.providers').html() + `<li><a href="javascript:confirmBox();"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img lang="en" data-lang-token="LoginGuest" src=""></a></li>`);
+					continue;
+				}
+
+			};
+
+			if (PnSDKConnector.platform == 'ios') {			
+				for (var i = 0; i < main.length; i++) {
+					let provide = main[i];
+
+					if (provide == 'apple') {
+						btn_image = "../images/btn_bg_on.png";
+						btn_class = "";
+						if (last_provider && last_provider == 'apple') {
+							btn_class = "on_block";
+						}
+
+						$('.providers').html($('.providers').html() + `<li class="LoginApple"><a href="javascript:reqLogin('apple');"><img class="on ` + btn_class + `" src="` + btn_image + `"/><img lang="en" data-lang-token="LoginApple" src=""></a></li>`);
+						break;
+					}
+				}
+			}
+
+
+			// for (var i = 0; i < main.length; i++) {
+			// 	let provide = main[i];
+
+			// 	if (provide == 'guest') {
+			// 		btn_class = "";
+			// 		if (last_provider && last_provider == 'guest') {
+			// 			btn_class = "on_block";
+			// 		}
+			// 		$('.guest-provider').html(`<a href="javascript:;" onclick="confirmBox()"><img src="../images/btn_guest.png"><span lang="en" data-lang-token="GUEST_LOGIN">游客登录</span></a><img class="guest_on ` + btn_class + `" src="../images/btn_guest_on.png" />`);
+			// 		$('.guest-provider').show();
+			// 		break;
+			// 	}
+			// }
+
+			// 大按钮少于3个 加大按钮间距
+			var lengli = $(".providers").children("li").length
+			if (lengli < 3) {
+				$(".providers").children("li").addClass("m5")
+				$(".title").addClass("m15")
+			}
+
+			// 次要登录方式
+			for (var i = 0; i < sub.length; i++) {
+				let provide = sub[i];
+
+				btn_login_on = "";
+				if (last_provider && last_provider == provide) {
+					btn_login_on = '<img class="login_on" lang="en" data-lang-token="PREV_LOGN" src="">';
+				}
+
+				if (provide == 'twitter') {
+					$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:reqLogin('twitter');"><img src="../images/btn_twitter.svg"></a> ` + btn_login_on + `</li>`);
+					continue;
+				}
+
+				if (provide == 'facebook') {
+					$('.subproviders').html($('.subproviders').html() + `<li><a onclick="confirmFBBox()" href="javascript:;"><img src="../images/btn_facebook.svg"></a> ` + btn_login_on + `</li>`);
+					continue;
+				}
+
+				if (provide == 'google') {
+					// if (PnSDKConnector.platform != 'android') {
+						$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:reqLogin('google');"><img src="../images/btn_google.svg"></a> ` + btn_login_on + `</li>`);
+					// 	continue;
+					// }
+
+					// $('.subproviders').html($('.subproviders').html() + `<li><a id="SBGoogleAuth" href="javascript:reqLogin('google');"><img src="../images/btn_googleplay.svg"></a> ` + btn_login_on + `</li>`);
+					continue;
+				}
+
+				if (provide == 'huawei') {
+					$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:reqLogin('huawei');"><img src="../images/btn_huawei.svg"></a> ` + btn_login_on + `</li>`);
+					continue;
+				}
+
+				if (provide == 'atauth') {
+					$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:reqLogin('atauth');"><img src="../images/btn_subatauth.svg"></a> ` + btn_login_on + `</li>`);
+					continue;
+				}
+
+				if (provide == 'ntauth') {
+					$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:reqLogin('ntauth');"><img src="../images/btn_subatauth.svg"></a> ` + btn_login_on + `</li>`);
+					continue;
+				}
+
+				if (provide == 'wechat') {
+					$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:reqLogin('wechat');"><img src="../images/btn_subweixin.svg"></a> ` + btn_login_on + `</li>`);
+					continue;
+				}
+
+				if (provide == 'taptap') {
+					$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:reqLogin('taptap');"><img src="../images/btn_taptap.svg"></a> ` + btn_login_on + `</li>`);
+					continue;
+				}
+
+				if (provide == 'qq') {
+					// if (PnSDKConnector.platform == 'ios') {
+					// 	if (!params['supportQQ'] || params['supportQQ'] != 'yes') {
+					// 		continue;
+					// 	}
+					// }
+
+					$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:reqLogin('qq');"><img src="../images/btn_subqq.svg"></a> ` + btn_login_on + `</li>`);
+					continue;
+				}
+
+				if (provide == 'sms') {
+					$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:reqLogin('sms');"><img src="../images/btn_subsms.svg"></a> ` + btn_login_on + `</li>`);
+					continue;
+				}
+
+				if (provide == 'email') {
+					$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:reqLogin('email');"><img src="../images/btn_subemail.svg"></a> ` + btn_login_on + `</li>`);
+					continue;
+				}
+
+				if (provide == 'qrcode') {
+					$('.icon-qrcode').show();
+					continue;
+				}
+
+				if (PnSDKConnector.platform == 'web') {	
+					if (provide == 'apple') {
+						$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:reqLogin('apple');"><img src="../images/btn_apple.svg"></a> ` + btn_login_on + `</li>`);
+						continue;
+					}
+				}
+
+			};
+
+			if (PnSDKConnector.platform == 'ios') {
+				for (var i = 0; i < sub.length; i++) {
+					let provide = sub[i];
+
+					if (provide == 'apple') {
+						btn_login_on = "";
+						if (last_provider && last_provider == provide) {
+							btn_login_on = '<img class="login_on" lang="en" data-lang-token="PREV_LOGN" src="">';
+						}
+
+						$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:reqLogin('apple');"><img src="../images/btn_apple.svg"></a> ` + btn_login_on + `</li>`);
+						break;
+					}
+				}
+			}
+
+
+			for (var i = 0; i < sub.length; i++) {
+				let provide = sub[i];
+
+				if (provide == 'guest') {
+					btn_login_on = "";
+					if (last_provider && last_provider == provide) {
+						btn_login_on = '<img class="login_on" lang="en" data-lang-token="PREV_LOGN" src="">';
+					}
+
+					$('.subproviders').html($('.subproviders').html() + `<li><a href="javascript:;" onclick="confirmBox()"><img src="../images/btn_subguest.svg"></a> ` + btn_login_on + `</li>`);
+					break;
+				}
+			}
+
+			if (sub.length < 1) {
+				$('.subproviders').hide();
+				// $('.other_div').hide();
+			}
+		});
+	}
+
+	function setQRStatus(status) {
+		if (status) {
+			$('.qrcode_div').removeClass('QR-invalid');
+			$('.QR-Refresh').hide();
+			$('.QR-error-msg').hide();
+
+			return;
+		}
+
+		$('.qrcode_div').addClass('QR-invalid');
+		$('.QR-Refresh').show();
+		$('.QR-error-msg').show();
+	}
+
+	function QRLogin() {
+		$('.login-box').css("opacity","0");
+
+		if ($(".icon-qrcode").hasClass('icon-return')) {
+			$(".icon-qrcode").removeClass("icon-return");
+			$(".icon-qrcode").addClass("icon-qrcode");
+			$(".qrcode-Box").hide();
+
+			clearTimeout(qrcode_timer);
+			setQRStatus(false);
+			return;
+		}
+
+		setQRStatus(true);
+
+		$(".icon-qrcode").removeClass("icon-qrcode");
+		$(".icon-qrcode").addClass("icon-return");
+		$(".qrcode-Box").show();
+
+		PnSDK.reqQRCode('create').then(data => {
+			$('.qrcode_content').html('');
+			new QRCode(document.getElementById("qrcode_content"), data.qr_token);
+			QRQuery(data.qr_token);
+		});
+	}
+	
+	$(document).ready(function () {
+		if (PnSDKConnector.platform == 'android') {
+			$(".LoginApple").hide();
+		}
+
+		$('.QR-btn-refresh').click(() => {
+			PnSDK.reqQRCode('create').then(data => {
+				setQRStatus(true);
+
+				$('.qrcode_content').html('');
+				new QRCode(document.getElementById("qrcode_content"), data.qr_token);
+				QRQuery(data.qr_token)
+			});
+		});
+
+	});
+
+	function QRQuery(token) {
+		qrcode_timer = setTimeout(() => {
+			PnSDK.reqQRCode('query', { 'qr_token': token }).then(data => {
+				// setQRStatus(false);
+				if (data.code == 404) {
+					setQRStatus(false);
+					return;
+				}
+
+				if (data.qrjwt) {
+					let jwt = atob(data.qrjwt);
+					if (jwt && jwt.startsWith("pnsdk://signin")) {
+						jwt = jwt.replace("pnsdk://signin?", "");
+						if (!jwt) {
+							return;
+						}
+
+						PnSDK.wait("MSG_LOADING_REQUEST", 20);
+						PnSDK.log('auto sign:' + jwt);
+
+						PnSDK.save("jwt", jwt, true);
+						PnSDK.save("lastjwt", jwt, true);
+						autoSignIn();
+					}
+
+					return;
+				}
+				QRQuery(token);
+			});
+		}, 2000);
+	}
+
+	function quickLogin() {
+		return new Promise((resolve, reject) => {
+			if(PnSDKConnector.platform == 'web') {
+				resolve();
+				return;
+			}
+
+			if(!PnSDKCommon.global.config.schemes || !PnSDKCommon.global.config.schemes.quick) {
+				resolve();
+				return;
+			}
+			
+			PnSDK.get("provider", "", true).then(provider => {
+				if(provider) {
+					resolve();
+					return;
+				}
+
+				let config = PnSDKCommon.global.local_config;
+				let global_config = PnSDKCommon.global.config;
+				if (global_config['provider'] && global_config['provider']['main']) {
+					config.providers = global_config['provider'];
+				}
+
+				let main = [];
+				if (Array.isArray(config.providers)) {
+					main = config.providers;
+				} else {
+					main = config.providers.main || [];
+				}
+
+				main.push(...(config.providers.sub || []));
+				for(var i = 0; i < main.length; i++) {
+					let provider = main[i];
+					if(PnSDKConnector.platform == 'ios' && provider == 'apple') {
+						reqLogin('apple').then(() => {}).catch(() => {resolve()});
+						return;
+					}
+
+					if(PnSDKConnector.platform == 'android' && provider == 'google') {
+						reqLogin('google').then(() => {}).catch(() => {resolve()});
+						return;
+					}
+				}
+
+				resolve();				
+			});
+
+		});
+	}
+
+	function PnSDKEntrance(parameters) {
+		// PnSDK.log('PnSDKEntrance', JSON.stringify(parameters), PnSDKConnector.env);
+
+		PnSDK.save('privateEXITFlag', true, true);
+		if(!PnSDKCommon.global.params['privateInited']) {
+			PnImpl.reqInit().then(() => {
+				PnSDK.get("config", null, true).then(config => {
+					PnSDKCommon.global.config = config;
+
+					PnSDK.params().then(params => {
+						PnSDKCommon.global.params = params;
+
+						if(parameters && parameters.mute) {
+							muteSignIn();
+							return;
+						}
+
+						loadUI();
+						shouldShowTerm();
+					});
+				});
+			}).catch(error => {
+				PnSDK.errorPage(window.location.href);
+				if(parameters && parameters.mute) {
+					muteClose();
+				}
+			});			
+			return;
+		}
+
+		if(parameters && parameters.mute) {
+			muteSignIn();
+			return;
+		}
+
+		loadUI();
+		shouldShowTerm();
+
+		if(PnSDKConnector.platform == 'web') {
+			window.addEventListener('message', function (event) {
+
+				// let msg = {
+				// 	pin: 'PnSDK-Receiver',
+				// 	provider: 'google',
+				// 	token: '',
+				// 	openid: '',
+				// };
+
+				if(event.data.pin == 'PnSDK-Receiver') {
+					if(event.data.provider == 'google' || event.data.provider == 'apple') {
+						PnSDK.params().then(params => {
+							params['provider'] = event.data.provider;
+							params['openid'] = event.data.openid;
+							params['email'] = event.data.email || '';
+							// params['idtoken'] = event.data.token; // 不能二次验证idtoken
+
+							let profile = {'name': event.data.name || '', 'picture_url': event.data.picture || ''};
+							PnSDK.save('profile', JSON.stringify(profile), true);
+
+							PnSDK.saveLastAPI("api/login", params);
+							PnSDK.reqPost('api/login', params).then(data => {
+								procLogin(event.data.provider, data);
+							}).catch(error => { 
+								console.error(error); 
+							});
+						});
+					}
+
+					if(event.data.provider == 'taptap') {
+						PnSDK.params().then(params => {
+							params['provider'] = event.data.provider;
+							params['openid'] = event.data.token;
+							params['clientid'] = 'actamud8kqgecxkxbo'; // 国内网页登录专用
+
+							PnSDK.saveLastAPI("api/login", params);
+							PnSDK.reqPost('api/login', params).then(data => {
+								procLogin(event.data.provider, data);
+							}).catch(error => { 
+								console.error(error); 
+							});
+						});
+
+					}
+					return;
+				}
+			});
+		}
+	}
+
+	function LoadProvierJS() {
+		if(PnSDKConnector.platform != 'web') {
+			return;
+		}
+
+		if(PnSDKCommon.global.config.configs['facebook_appid']) {
+			loadJS('https://connect.facebook.net/en_US/sdk.js');
+		}
+	}
+
+	function loadJS(src, callback) {
+
+		var script = document.createElement("script");
+		script.src = src;
+		console.log("load js: " + script.src);
+		// script.type = "text/javascript";
+		script.async = true;
+		script.defer = true;
+		script.crossorigin = 'anonymous';
+
+		if(callback) {
+			script.onload = callback;
+		}
+
+		var head = document.getElementsByTagName('head');
+		if (head && head.length) {
+			head = head[0];
+			console.log("gtag: to head");
+		} else {
+			head = document.body;
+		}
+
+		head.appendChild(script);
+	}
+
+	// function showTerm() {
+	// 	if(!window.sdk.privacyVisible) {
+	// 		return;
+	// 	}
+		
+	// 	Promise.all([PnSDK.params(), PnSDK.getPassportHost()]).then(data => {
+	// 		let params = data[0];
+	// 		let host = data[1];
+
+	// 		if(window.sdk.isCN()) {
+	// 			PnSDK.open(PnSDKConnector.env.assetURL + 'html/pages/term_cn.html' + PnSDKConnector.env.version + '&n=' + encodeURIComponent(window.name), 301);
+	// 		} else {
+	// 			PnSDK.open(PnSDKConnector.env.assetURL + 'html/pages/term.html' + PnSDKConnector.env.version + '&n=' + encodeURIComponent(window.name), 301);
+	// 		}
+
+	// 		// PnSDK.open(host + "/pages/term?back=close&appid=" + encodeURIComponent(params['appid']) + "&l=" + encodeURIComponent(params['l']), '301');
+	// 	});
+	// }
+
+	function loadUI() {
+		let form = 'haoplay';
+		if(PnSDKCommon.global.config.configs) {
+			form = PnSDKCommon.global.config.configs['form'] || 'haoplay';
+		}
+
+		PnSDK.log("loadUI: " + form);
+		PnSDK.readFile('ui/assets/bundles/' + form + '/index', 'html').then(data => {
+			$(".login-box").html(data);
+			setupProviders();
+
+			if(typeof(autoRun) != 'undefined') {
+				autoRun();
+			}
+
+			window.sdk.UIfineTuning();
+		});
+
+		if(PnSDKConnector.IsPC()) {
+			if(document.body) {
+				console.log('clientWidth:' + document.body.clientWidth)
+				if(document.body.clientWidth < 500) {
+					console.log('body addClass:zoom70');
+					$('body').addClass('zoom70');
+				}
+			}
+		}
+
+		if(PnSDKCommon.global.params['appid'] == '2060100' || PnSDKCommon.global.params['appid'] == '2060101' || PnSDKCommon.global.params['appid'] == '2060102') {
+
+			var link = document.createElement("link");
+			link.href = PnSDKConnector.env.assetURL + 'html/css/style_sidebar.css' + PnSDKConnector.env.version;
+			link.rel = "stylesheet";
+			link.id = 'pnsdk_style_sidebar';
+
+			document.body.appendChild(link);
+		}
+
+	}
+
+	function muteClose() {
+		PnSDK.save('privateEXITFlag', false, true);
+		PnSDK.notify(PnSDKPassportNotification);
+		PnSDK.close();
+	}
+
+	function muteSignIn() {
+		PnSDK.get("jwt", "", true).then(jwt => {
+			if (jwt) {
+				autoSignIn();
+				setTimeout(() => {
+					PnSDK.close();
+				}, 3000);
+				return;
+			}
+
+			let provider = 'guest';
+			window.ta.timeEvent('pnsdk_login_with_provider', { provider: 'mute' });
+			PnSDK.reqLogin(provider).then(data => {
+				PnSDK.log('PnSDK.reqLogin', data);
+				window.ta.track('pnsdk_login_with_provider', { provider: 'mute' });
+
+				if(data) {
+					procLogin(provider, data);
+					muteClose();
+				}
+			}).catch(error => {
+				window.ta.track('pnsdk_login_with_provider', { provider: provider, error: error.toString()});
+
+				PnSDK.log('PnSDK.reqLogin err', JSON.stringify(error));
+				muteClose();
+			});
+		});
+	}
+
+	function closeQR() {
+		$('.qrcode-Box').hide();
+		$('.login-box').css("opacity","1");
+	}
+
+	function PnSDKProceeBackNavigation() {
+		if($('.qrcode-Box').is(':visible')) {
+			closeQR();
+			return;
+		}
+
+		if($('.confirm-box').is(':visible')) {
+			cancelBtn();
+			return;
+		}
+
+		PnSDK.backNavigation();
+	}
+
+	// function AddGtag() {
+	// 	if(PnSDKCommon.global.config.configs['universal'] && PnSDKCommon.global.config.configs['universal']['gtag']) {
+	// 		var script = document.createElement("script");
+	// 		script.src = "https://www.googletagmanager.com/gtag/js?id=" + PnSDKCommon.global.config.configs['universal']['gtag']['config'];
+	// 		console.log("gtag: " + script.src);
+	// 		// script.type = "text/javascript";
+	// 		script.async = true;
+
+	// 		script.onload = function () {
+	// 			console.log("gtag: 2");
+	// 			if ((!this.readyState) || this.readyState == "complete" || this.readyState == "loaded") {
+	// 				console.log("PnSDK:gtag");
+	// 				window.dataLayer = window.dataLayer || [];
+	// 				function gtag(){dataLayer.push(arguments);}
+	// 				gtag('js', new Date());
+
+	// 				gtag('config', PnSDKCommon.global.config.configs['universal']['gtag']['config']);					
+
+	// 				gtag('event', 'conversion', {
+	// 					'send_to': PnSDKCommon.global.config.configs['universal']['gtag']['send_to'],
+	// 				});					
+	// 			}
+	// 		}
+
+	// 		var head = document.getElementsByTagName('head');
+	// 		if (head && head.length) {
+	// 			head = head[0];
+	// 			console.log("gtag: to head");
+	// 		} else {
+	// 			head = document.body;
+	// 		}
+
+	// 		head.appendChild(script);
+	// 		console.log("gtag: 3");
+	// 	}
+	// }
+
+$(window).on( "resize", function() {
+	if(PnSDKConnector.IsPC()) {
+		console.log("Handler for `resize` called.");
+
+		console.log('clientWidth:' + document.body.clientWidth)
+		if(document.body.clientWidth < 500) {
+			console.log('body addClass:zoom70');
+			$('body').addClass('zoom70');
+		} else {
+			console.log('body removeClass:zoom70');
+			$('body').removeClass('zoom70');
+		}
+	}
+});
+</script>
+
+</html>

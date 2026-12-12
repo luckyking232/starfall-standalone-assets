@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+    <title>android provider</title>
+    <script src="../../js/PnSDK-Internal.js?7"></script>
+</head>
+
+<body  ondragstart="return false">
+<div class="bg"></div>
+<div class="container">
+
+</div>
+
+</body>
+
+<script language="javascript">
+PnSDKConnector.loadScripts();
+function PnSDKEntrance(parameters) {
+	PnSDK.save('privateEXITFlag', false, true);
+	
+    PnSDK.params().then(params => {
+        params['openid'] = parameters.openid;
+        params['provider'] = parameters.provider;
+
+        if(parameters.extra == 'bind') {
+            PnSDK.reqPost('api/bind', params).then(data => { PnSDK.wait("", 0); PnSDK.close(); }).catch(error => { PnSDK.wait("", 0); PnSDK.close(); });
+            return;            
+        }
+
+        PnSDK.saveLastAPI("api/login", params);
+        PnSDK.reqPost('api/login', params).then(data => {
+            PnSDK.wait("", 0);
+            if(data.msg) {
+                PnSDK.save("lastLoginMsg", data.msg, true);
+            }
+
+            if(data.jwt) {
+                PnSDK.save("provider",parameters.provider, true);
+                let jwtData = PnSDKCommon.parseJwt(data.jwt);
+                PnSDK.procLogin(data.code, jwtData).then(() => {
+                    if(data.code == 301) {
+                        return;
+                    }
+
+                    if(data.code >= 400) {
+                        PnSDK.homepage();
+                        return;
+                    }
+                    PnSDK.close();
+                });
+            } else {
+                if(data.code == 301) {
+                    return;
+                }
+                PnSDK.homepage();
+            }
+
+        }).catch(error => {
+            PnSDK.wait("", 0);
+			PnSDK.close();
+        });
+    });
+}
+
+</script>
+
+</html>

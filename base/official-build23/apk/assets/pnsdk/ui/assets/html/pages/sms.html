@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" />
+	<title>sms</title>
+	<!-- <link rel="stylesheet" href="../css/style.css" /> -->
+	<link rel="stylesheet" href="../css/intlTelInput.css" />
+	<script src="../../js/PnSDK-Internal.js?7"></script>
+	<script src="../../js/public/intlTelInput.js"></script>
+
+	<style>
+		input::placeholder {
+			color: #ccc;
+		}
+	</style>
+</head>
+
+<body class="unselectable" ondragstart="return false" style="display: none;">
+	<div class="bg"></div>
+	<div class="container">
+		<!--login-->
+		<div class="login-box" style="display: block">
+			<a href="javascript:dyCheck();">
+				<h2 class="title" lang="en" data-lang-token=""><img lang="en" data-lang-token="LOGO"
+						src="../../html/images/logo-en.svg"></h2>
+			</a>
+			<div class="sms-box">
+				<ul>
+					<li class="border sms-intltelinput">
+						<input id="sms" class="tel-input" lang="en" placeholder='INPUTE_PHONE'
+							oninput="value=value.replace(/[^\d]/g,'')" type="tel" />
+					</li>
+					<li class="border">
+						<input class="ivu-input" lang="en" placeholder='INPUTE_CODE' type="number" id="code"
+							oninput="if(value.length>6) value = value.slice(0,6)" required="" autocomplete="one-time-code" />
+						<button class="ivu-btn" onclick="send();" lang="en" data-lang-token="GET_CODE"
+							style="color: gray;cursor:not-allowed" disabled></button>
+						<p class="tips" style="display:none"></p>
+					</li>
+
+					<li>
+						<button class="btn-submit" onclick="clickButton();" lang="en" data-lang-token="LOGIN"></button>
+						<p class="submit-tips" style="display:none" lang="en" data-lang-token="ERROR_GOOGLE_12502"></p>
+					</li>
+
+				</ul>
+				<p class="return"><a href="javascript:back();"><img src="../images/btn-return.png"></a></p>
+			</div>
+		</div>
+	</div>
+</body>
+
+<script language="javascript">
+	PnSDKConnector.loadScripts();
+
+	// var sms = $('#sms').val(); 
+	// if (sms!='') {
+	//   $('.ivu-btn').css({"color":"","cursor":""});
+	//   $(".ivu-btn").prop('disabled', false); 
+	//   ivuBtn();
+	// } 
+
+	function ivuBtn() {
+		$(".ivu-btn").click(function () {
+			var countdown = 60; // 倒计时秒数
+			$(this).prop('disabled', true); // 禁用按钮
+			$(this).css({ "color": "gray", "cursor": "not-allowed" });// 设置禁用样式
+			$(this).text(countdown + "s"); // 设置初始文本
+			$("#sms").off('input');//倒计时期间不在监控input
+
+			var interval = setInterval(function () {
+				countdown--;
+				if (countdown > 0) {
+					$(".ivu-btn").text(countdown + "s"); // 更新按钮文本
+				} else {
+					clearInterval(interval); // 清除定时器
+					$('.ivu-btn').css({ "color": "", "cursor": "" });// 清除禁用样式
+					$(".ivu-btn").text(window.lang.translate("GET_CODE")); // 恢复按钮文本
+					$(".ivu-btn").prop('disabled', false); // 启用按钮
+				}
+			}, 1000); // 每隔一秒执行回调函数
+		});
+	}
+
+	$(document).ready(function () {
+		$("#sms").on('input', function () {
+			if ($(this).val().length > 0) {
+				$(".ivu-btn").prop('disabled', false); // 取消禁用按钮
+				$('.ivu-btn').css({ "color": "", "cursor": "" });// 清除禁用样式
+				ivuBtn();
+			} else {
+				$(".ivu-btn").prop('disabled', true); // 禁用按钮
+				$(".ivu-btn").css({ "color": "gray", "cursor": "not-allowed" });// 设置禁用样式
+			}
+		});
+
+		var clickCount = 0;
+		var timer;
+
+		$(".btn-submit").click(function () {
+			clearTimeout(timer);
+
+			clickCount++;
+
+			if (clickCount >= 3) {
+				$(".btn-submit").prop("disabled", true);
+				$(".submit-tips").show();
+				setTimeout(function () {
+					$(".btn-submit").prop("disabled", false);
+					$(".submit-tips").hide();
+					clickCount = 0;
+				}, 30000);
+			} else {
+				timer = setTimeout(function () {
+					clickCount = 0;
+				}, 5000);
+			}
+		});
+	});
+
+	let bind_mode = false;
+	function PnSDKEntrance(parameters) {
+		$("#sms").attr('placeholder', window.lang.translate("INPUTE_PHONE"));
+		$("#code").attr('placeholder', window.lang.translate("INPUTE_CODE"));
+
+		let auto_show_body = true;
+		// console.log('PnSDKEntrance:', JSON.stringify(parameters));
+		bind_mode = (parameters && parameters.extra == 'bind') || PnSDKCommon.GetQueryString('bind');;
+		if (bind_mode) {
+			if (PnSDKConnector.IsPC()) {
+				var link = document.createElement("link");
+				link.href = PnSDKConnector.env.assetURL + 'html/css/style_pc_bind.css' + PnSDKConnector.env.version;
+				link.rel = "stylesheet";
+				link.id = 'pnsdk_style_pc_bind';
+
+				link.onload = function () {
+					if ((!this.readyState) || this.readyState == "loaded") {
+						$('body').show();
+					}
+				}
+
+				document.body.appendChild(link);
+			}
+
+			var bind_text = window.lang.translate("BIND");
+			$('.btn-submit').html(bind_text);
+		}
+
+		// init plugin
+		var input = document.querySelector('#sms');
+		// console.log('providers', JSON.stringify(PnSDKCommon.global.config['provider']));
+
+		// var preferred_countries = ['cn'];
+		// var onlyCountries = [];
+		if (PnSDKCommon.global.config['provider']['main'].includes('facebook')
+			|| PnSDKCommon.global.config['provider']['main'].includes('google')
+			|| PnSDKCommon.global.config['provider']['sub'].includes('google')
+			|| PnSDKCommon.global.config['provider']['sub'].includes('facebook')
+		) {
+			let c = window.lang.translate("PREFERRED_COUNTRIES", PnSDKCommon.global.params['l'] || 'en');
+			let preferred_countries = c.split(',');
+
+			iti = window.intlTelInput(input, {
+				initialCountry: "auto", //默认国家
+				geoIpLookup: function (success, failure) {
+					$.get("https://ipinfo.io", function () { }, "jsonp").always(function (resp) {
+						var countryCode = (resp && resp.country) ? resp.country : "us";
+						success(countryCode);
+					});
+				},
+				separateDialCode: true,
+				showFlags: false,
+				allowDropdown: false,
+				autoInsertDialCode: false,
+				autoPlaceholder: "off",
+				utilsScript: '../../js/public/utils.js',
+				preferredCountries: preferred_countries,// 推荐国家
+				customPlaceholder: function (selectedCountryPlaceholder, selectedCountryData) {
+					return selectedCountryPlaceholder;
+				}
+			});
+
+		} else {
+			iti = window.intlTelInput(input, {
+				utilsScript: '../../js/public/utils.js',
+				separateDialCode: false,
+				showFlags: false,
+				allowDropdown: false,
+				autoInsertDialCode: false,
+				initialCountry: "cn", //默认国家
+				onlyCountries: ['cn'],
+				customPlaceholder: function (selectedCountryPlaceholder, selectedCountryData) {
+					return selectedCountryPlaceholder;
+				}
+			});
+			$('#sms').css('padding', '10px');
+
+		}
+
+
+		// iti = window.intlTelInput(input, {
+		// 	initialCountry: "auto", //默认国家
+		// 	geoIpLookup: function (success, failure) {
+		// 		$.get("https://ipinfo.io", function () { }, "jsonp").always(function (resp) {
+		// 			var countryCode = (resp && resp.country) ? resp.country : "us";
+		// 			success(countryCode);
+		// 		});
+		// 	},
+		// 	utilsScript: '../../js/public/utils.js',
+		// 	preferredCountries: preferred_countries,// 推荐国家
+		// 	onlyCountries: onlyCountries,
+		// 	customPlaceholder: function (selectedCountryPlaceholder, selectedCountryData) {
+		// 		return selectedCountryPlaceholder;
+		// 	}
+		// });
+
+		input.focus();
+		PnSDK.get("privatePhoneNum", '', true).then((result) => {
+			if (result) {
+				iti.setNumber(result);
+				$(".ivu-btn").prop('disabled', false); // 取消禁用按钮
+				$('.ivu-btn').css({ "color": "", "cursor": "" });// 清除禁用样式
+				ivuBtn();
+			};
+		});
+
+		if (auto_show_body) {
+			$('body').show();
+		}
+	}
+
+	function login() {
+		var number = iti.getNumber(intlTelInputUtils.numberFormat.E164);
+
+		PnSDK.params().then(params => {
+			$(".tips").fadeOut();
+			params['code'] = $('#code').val();
+
+			if (params['code'].length == 0) {
+				$(".tips").fadeIn();
+				return;
+			}
+
+			params['openid'] = number;
+			params['provider'] = 'sms';
+
+			let api = 'api/login';
+			if (!bind_mode) {
+				PnSDK.saveLastAPI("api/login", params);
+			} else {
+				api = 'api/bind';
+			}
+			PnSDK.reqPost(api, params).then(data => {
+				PnSDK.wait("", 0);
+
+				if (data.msg) {
+					PnSDK.save("lastLoginMsg", data.msg, true);
+				}
+
+				if (data.jwt) {
+					PnSDK.save("provider", params['provider'], true);
+					PnSDK.procLogin(data.code).then(() => {
+
+						if (data.code == 301) {
+							return;
+						}
+
+						if (data.code >= 400) {
+							back();
+							return;
+						}
+
+						PnSDK.save("privatePhoneNum", number, true);
+						PnSDK.close();
+					});
+				} else {
+					$(".tips").removeClass('tips-black');
+					$(".tips").html(data.msg);
+					$(".tips").fadeIn();
+
+					if (data.code == 0) {
+						PnSDK.close();
+					}
+					return;
+				}
+
+			}).catch(error => {
+				PnSDK.wait("", 0);
+			});
+		});
+	}
+
+
+	function bind() {
+		var number = iti.getNumber(intlTelInputUtils.numberFormat.E164);
+
+
+		PnSDK.params().then(params => {
+			$(".tips").fadeOut();
+			params['code'] = $('#code').val();
+
+			if (params['code'].length == 0) {
+				$(".tips").fadeIn();
+				return;
+			}
+
+			params['openid'] = number;
+			params['provider'] = 'sms';
+
+			PnSDK.reqPost('api/bind', params).then(data => {
+				PnSDK.wait("", 0);
+
+				if (data.code != 0) {
+					$(".tips").removeClass('tips-black');
+					$(".tips").html(data.msg);
+					$(".tips").fadeIn();
+					return;
+				}
+
+				PnSDK.save("privatePhoneNum", number, true);
+				PnSDK.close();
+			}).catch(error => {
+				PnSDK.wait("", 0);
+			});
+		});
+	}
+
+	function send() {
+		window.sdk.autoShowTerm('sms.send').then(() => {
+			PnSDK.params().then(params => {
+				var number = iti.getNumber(intlTelInputUtils.numberFormat.E164);
+				var isValid = iti.isValidNumber();
+
+				if (isValid == false) {
+					$(".tips").html(window.lang.translate("ERROR_PHONE"));
+					$(".tips").removeClass('tips-black');
+					$(".tips").fadeIn();
+					return;
+				}
+
+				params['provider'] = 'phone';
+				params['phone'] = number;
+
+				PnSDK.reqPost('api/send', params, true).then(data => {
+					PnSDK.wait("", 0);
+					if (data.ret == 0) {
+						$(".tips").addClass('tips-black');
+						$(".tips").html(window.lang.translate("SEND_CODE"));
+						$(".tips").fadeIn();
+						PnSDK.save("privatePhoneNum", number, true);
+						return;
+					}
+					else {
+						$(".tips").html(data.msg);
+						$(".tips").removeClass('tips-black');
+						$(".tips").fadeIn();
+						return;
+					}
+
+				}).catch(error => {
+					PnSDK.wait("", 0);
+				});
+			});
+		});
+	}
+
+	function back() {
+		if (bind_mode) {
+			if (PnSDKConnector.platform == 'ios') {
+				history.back();
+			} else {
+				PnSDK.close();
+			}
+		} else {
+			PnSDK.homepage();
+		}
+	};
+
+	function clickButton() {
+		if (bind_mode) {
+			bind();
+		} else {
+			login();
+		}
+	}
+
+	function PnSDKProceeBackNavigation() {
+		back();
+	}
+
+</script>
+
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+    <title>navigate</title>
+    <script src="../../js/PnSDK-Internal.js?7"></script>
+    <link rel="stylesheet" href="../css/style.css" />
+</head>
+
+<body ondragstart="return false">
+    <!-- <div class="bg"></div> -->
+    <div class="container">
+        <!--wait-->
+        <div class="wait-box" style="display:none">
+            <a class="openurl" data-url="#" href="#">Tap to open the top up page. After the top up, you will be able to buy in-game purchase.</a>
+        </div>
+
+
+    </div>
+
+</body>
+
+<script language="javascript">
+    function PnSDKEntrance(parameters) {
+		// console.log('PnSDKEntrance', parameters);
+
+        if (parameters.target == 'userCenter') {
+			if(parameters.extra) {
+				gotoPage('user', parameters.extra);
+				return;
+			}
+
+            gotoPage('user', parameters.request);
+            return;
+        }
+        
+        if (parameters.target == 'bugReport') {
+			if(parameters.extra) {
+				gotoPage('custom', parameters.extra);
+				return;
+			}
+			
+            gotoPage('custom', parameters.request);
+            return;
+        }
+
+        if (parameters.target == 'openService') {
+			PnSDK.log('NAV:' + JSON.stringify(parameters));
+			if(parameters.extra) {
+				gotoPage('extra', parameters.extra);
+				return;
+			}
+			
+            gotoPage('extra', parameters.request);
+            return;
+        }
+
+		if (parameters.target == 'system') {
+			console.log(parameters);
+			$(".openurl").data('url', parameters.extra.url);
+			$('.wait-box').show();
+			return;
+		}
+
+        PnSDK.close();
+    }
+
+    function gotoPage(page, request) {
+		if(request && request.name) {
+			if(request.name == 'terms' || request.name == 'privacy' || request.name.startsWith('privacy_')) {
+				PnSDK.getPassportHost().then(host => {
+					request['type'] = request.name;
+					request['l'] = PnSDKCommon.global.params['l'];
+					request['appid'] = PnSDKCommon.global.params['appid'];
+
+					let url = host + 'pages/termv2.php?' + PnSDKCommon.serialize(request);
+					if(PnSDKConnector.platform == 'web') {
+						PnSDK.open(url, 309);
+						PnSDK.close();
+					} else {
+						PnSDK.open(url, 301);
+					}
+				}).catch(() => { PnSDK.close(); });
+				return;
+			}
+		}
+
+        getHost(page).then(host => {
+            let url = host + (host.includes("?") ? '&' : '?') + PnSDKCommon.serialize(request);
+
+            PnSDK.open(url, 301);
+            PnSDK.hideClose(false);            
+        }).catch(() => { PnSDK.close(); });
+    }
+
+    function getHost(page) {
+        return new Promise((resolve, reject) => {
+            PnSDK.get("config", null, true).then(config => {
+                if (!config) {
+                    reject();
+                    return;
+                }
+
+                if (!config['pages'] || !config['pages'][page]) {
+                    reject();
+                    return;
+                }
+
+				PnSDK.getPassportHost().then(host => {
+					let url = config['pages'][page]; 
+					url = url.replace('https://fasthost', host);
+
+					resolve(url);
+				});
+
+            });
+        });
+    }
+
+	$(".openurl").click(() => {
+		let url = $(".openurl").data('url');
+		 window.windowRef = window.open(url, '_BLANK');
+
+		if(PnSDKConnector.platform != 'web') {
+			PnSDK.close();
+			return;
+		}
+
+		PnSDK.log('start listen PnSDK-Delivery-Recall');
+		window.addEventListener('message', function (event) {
+			if(event.data.pin == 'PnSDK-Delivery-Recall') {
+				PnSDK.log('PnSDK-Delivery-Recall', PnSDKConnector.env.assetURL);
+
+				PnSDK.get('PrivatePendingDelivery', false).then(delivery => {
+					if(!delivery) {
+						PnSDK.log('PnSDK-Delivery-Recall: no delivery');
+						PnSDK.close();
+						return;
+					}
+
+					PnSDK.log('PnSDK-Delivery-Recall: delivery', delivery);
+					PnSDK.save('PrivatePendingDelivery', null, false);
+
+					PnSDK.get('jwt', null, true).then(jwt => {
+						if(!jwt) {
+							PnSDK.close();
+							return;
+						}
+				
+						PnSDK.open(window.location.protocol + "//" + window.location.host + '/assets/html/pages/delivery.html' + PnSDKConnector.env.version, 302, {product: delivery.product, srvid: delivery.srvid, nonce: delivery.nonce, extra: delivery.extra, recall: 1});	
+						PnSDK.close();
+					});
+				});
+			}
+		});
+
+		PnSDKPromise.Promise('hide');
+	});
+</script>
+
+</html>
