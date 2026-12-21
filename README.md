@@ -4,8 +4,10 @@
 
 - `base/official-build23/apk/assets/`：原APK的全部assets文件，包括原资源目录、视频及SDK资源，保持原字节。
 - `base/official-build23/bundles/`：从原PlayerAssets卷展开的12,868个完整Unity bundle，原名映射在清单中。
-- `frozen/`：版本 `134405862109014364` 的7,528个冻结增量文件及暂存清单，原字节不变。
-- `inventory.json`：schema3资源端20,815个输入的SHA-256清单（4,141,645,155字节），同时记录主仓库底包清单的大小与散列；主仓库固定本inventory的散列。
+- `frozen/` 包含 7,626 个增量资源包、4 份分类清单、1 份 `versions.json` 和 1 份暂存清单，共 7,632 个文件。暂存清单另列出由原底包提供的 11 个 `PlayerAssets` 文件。
+- `inventory.json` 使用 schema 3，列出 20,918 个输入文件，共 4,183,843,149 字节。清单 SHA-256 为 `47bd9644b22a694f1f594dfe1a49d259252a9907c22c943c9a84b0402a081fc9`。
+
+本版本在国服 D415 快照 `134405862109014364` 上加入 103 个日服增量包。合并后的 `versions.json` 时间戳为 `134406862109014366`，Data 版本为 416。分类清单共引用 13,161 个不同的包，其中 5,535 个由原底包提供。复现主仓库时请检出其 `resources/game` 指定的提交。集成进度见[主仓库 #136](https://github.com/luckyking232/starfall-standalone/issues/136)。
 
 原底包程序、6个DEX、38个原生库、资源表、两份容器元数据及原`apk-directory-v1`清单已迁入[主仓库base/official-build23](https://github.com/luckyking232/starfall-standalone/tree/main/base/official-build23)，共850个原文件、210,027,675字节。主仓库准备器按逻辑路径从两个固定目录读取，完整重建官方底包；子模块路径仍为`resources/game`。这里不再保存程序文件的第二份当前副本。
 
